@@ -187,6 +187,11 @@ func mark_destroyed(id: String) -> void:
 	destroyed[object_id(current_stage, current_floor, id)] = true
 	save_game()
 
+func clear_destroyed_objects(ids: Array[String]) -> void:
+	for id in ids:
+		destroyed.erase(object_id(current_stage, current_floor, id))
+	save_game()
+
 func is_destroyed(id: String) -> bool:
 	if destroyed.has(object_id(current_stage, current_floor, id)):
 		return true
@@ -246,14 +251,25 @@ func cycle_lighting_preview() -> void:
 		LightingPreview.NIGHT: lighting_preview = LightingPreview.ORIGINAL
 	day_night_preview_changed.emit()
 
-func unlock_all_stages_for_testing() -> void:
-	if not unlock_all_for_testing:
-		unlock_all_for_testing = true
+func toggle_unlock_all_for_testing() -> void:
+	unlock_all_for_testing = not unlock_all_for_testing
+	if unlock_all_for_testing:
 		location_progress_changed.emit(DataLoader.location_for_stage(current_stage))
-	for key_name in ["Copper", "Silver", "Gold"]:
-		inventory[key_name] = maxi(int(inventory.get(key_name, 0)), 999)
-	save_game()
+	else:
+		# Reset the saved levers before rebuilding their gates.
+		for key in destroyed.keys():
+			var id := str(key).get_file()
+			if id.begins_with("switch_") and id.trim_prefix("switch_").is_valid_int():
+				destroyed.erase(key)
+		save_game()
+		floor_changed.emit(current_stage, current_floor)
 	stats_changed.emit()
+
+func displayed_inventory_count(item_name: String) -> int:
+	var count := int(inventory.get(item_name, 0))
+	if unlock_all_for_testing and item_name in ["Copper", "Silver", "Gold"]:
+		return maxi(count, 999)
+	return count
 
 func advance_location(location: String, cue_id: String) -> void:
 	if DataLoader.stage_for_location(location) < 0 or applied_location_unlocks.has(cue_id):

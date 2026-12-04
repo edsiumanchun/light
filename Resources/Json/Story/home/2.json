@@ -1,95 +1,63 @@
 {
   "storyArray": [
-		{
-		  "name": "event",
-		  "dialogue": [
-			"playersleep",
-			"teacherback"
-		  ]
-		},
-		{
-		  "name": "teacher",
-		  "leftPrefab": "playerkid",
-		  "rightPrefab": "teacher",
-		  "dialogue": [
-				"走到門外，想起還有句話要叮囑你，回來卻見你睡著了。"
-		  ]
-		},
-		{
-		  "name": "playerkid",
-		  "dialogue": [
-				"我……我只是睏了，才借爹的床歇一會兒。"
-		  ]
-		},
-		{
-		  "name": "teacher",
-		  "dialogue": [
-				"惦記著爹，也別忘了照顧自己，蓋好被子。"
-		  ]
-		},
-		{
-		  "name": "playerkid",
-		  "dialogue": [
-				"知道了，老師。"
-		  ]
-		},
-		{
-		  "name": "event",
-		  "dialogue": [
-	        "teacherleave",
-	        "timefly",
-	        "fatherarrive"
-		  ]
-		},
-		{
-		  "name": "father",
-		  "rightPrefab": "father",
-		  "dialogue": [
-	        "靈藏，又替爹暖被了？"
-		  ]
-		},
-		{
-		  "name": "event",
-		  "dialogue": [
-	        "playerwake"
-		  ]
-		},
-		{
-		  "name": "playerkid",
-		  "dialogue": [
-					"爹，你回來了。今天腿還疼嗎？"
-		  ]
-		},
-		{
-		  "name": "father",
-		  "dialogue": [
-					"還有些酸疼，坐一會兒便好。",
-	        "方才遇見黛苓老師，她說在六和道場備了道難題。"
-		  ]
-		},
-		{
-		  "name": "playerkid",
-		  "dialogue": [
-	        "又有新題？"
-		  ]
-		},
-		{
-		  "name": "father",
-		  "dialogue": [
-	        "去看看吧，晚些回來，一起吃飯。"
-		  ]
-		},
-		{
-		  "name": "playerkid",
-		  "dialogue": [
-	        "好，我會早些回來。"
-		  ]
-		},
-		{
-		  "name": "event",
-		  "dialogue": [
-				"unlockdojo"
-		  ]
-		}
+    {
+      "name": "event",
+      "dialogue": [
+        "timefly",
+        "fatherarrive"
+      ]
+    },
+    {
+      "name": "father",
+      "leftPrefab": "playerkid",
+      "rightPrefab": "father",
+      "dialogue": [
+        "靈藏，又替爹暖被了？"
+      ]
+    },
+    {
+      "name": "event",
+      "dialogue": [
+        "playerwake"
+      ]
+    },
+    {
+      "name": "playerkid",
+      "dialogue": [
+        "我……我只是睏了，才借爹的床歇一會兒。",
+        "對了……爹，你今天的腿還疼嗎？"
+      ]
+    },
+    {
+      "name": "father",
+      "dialogue": [
+        "還有些酸疼，坐一會兒便好。",
+        "方才遇見黛苓老師，她說在六和道場備了道新題。"
+      ]
+    },
+    {
+      "name": "playerkid",
+      "dialogue": [
+        "又有新題？"
+      ]
+    },
+    {
+      "name": "father",
+      "dialogue": [
+        "去看看吧，晚些回來，一起吃飯。"
+      ]
+    },
+    {
+      "name": "playerkid",
+      "dialogue": [
+        "好，我會早些回來。"
+      ]
+    },
+    {
+      "name": "event",
+      "dialogue": [
+        "unlockdojo"
+      ]
+    }
   ]
 }

@@ -436,7 +436,6 @@ grow_vertical = 0
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
-flip_h = true
 
 [node name="ChatBackground" type="Panel" parent="HUD/Dialogue" unique_id=1490530468]
 layout_mode = 0

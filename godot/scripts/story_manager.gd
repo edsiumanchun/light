@@ -4,6 +4,7 @@ signal opening
 signal opened
 signal line_changed(speaker: String, text: String, left_portrait: String, right_portrait: String)
 signal story_cue(cue: String)
+signal compact_dialogue_changed(enabled: bool)
 signal time_skip_requested
 signal dialogue_paused
 signal leaving_dialogue
@@ -21,6 +22,7 @@ var current_story_id := ""
 var story_stage := -1
 var source_floor := -1
 var pending_destination := -1
+var pending_destination_floor := DataLoader.ENTRY_FLOOR
 var pending_story_event := 0
 var starting_initial_story := false
 signal story_selected
@@ -86,7 +88,7 @@ func _start_story(story_id: String, event_number: int, story_index: int) -> bool
 				var command := str(dialogue).strip_edges().to_lower()
 				var unlock_number := get_unlock_number(command, event_number)
 				var unlock_location := command.trim_prefix("unlock")
-				var destination := command.trim_prefix("goto")
+				var destination := command.trim_prefix("goto").split("@")
 				if command.begins_with("unlock") and DataLoader.stage_for_location(unlock_location) >= 0:
 					var occurrence := int(location_unlock_counts.get(unlock_location, 0)) + 1
 					location_unlock_counts[unlock_location] = occurrence
@@ -100,17 +102,24 @@ func _start_story(story_id: String, event_number: int, story_index: int) -> bool
 					continue
 				if unlock_number > 0:
 					lines.append({"unlock": unlock_number})
-				elif command.begins_with("goto") and DataLoader.stage_for_location(destination) >= 0:
-					var stage := DataLoader.stage_for_location(destination)
-					if FileAccess.file_exists(DataLoader.floor_path(stage, DataLoader.ENTRY_FLOOR)):
-						lines.append({"destination": stage})
+				elif command.begins_with("goto") and DataLoader.stage_for_location(destination[0]) >= 0:
+					var stage := DataLoader.stage_for_location(destination[0])
+					var floor := DataLoader.ENTRY_FLOOR
+					if destination.size() == 2 and destination[1].is_valid_int():
+						floor = int(destination[1])
+					elif destination.size() != 1:
+						continue
+					if FileAccess.file_exists(DataLoader.floor_path(stage, floor)):
+						lines.append({"destination": stage, "destination_floor": floor})
 				elif command.begins_with("start"):
 					var next_story := parse_story_destination(command.trim_prefix("start"))
 					if not next_story.is_empty():
 						lines.append(next_story)
+				elif command in ["zoomout", "zoomit"]:
+					lines.append({"compact_dialogue": command == "zoomout"})
 				elif dialogue == "timefly" and not time_skip_requested.get_connections().is_empty():
 					lines.append({"cue": "timefly"})
-				elif command == "playerattack":
+				elif command in ["playerattack", "holylight"]:
 					lines.append({"cue": command})
 				elif use_room_cues and dialogue in ["teacherleave", "teacherback", "playersleep", "fatherarrive", "playerwake", "moverock", "grandpacome"]:
 					lines.append({"cue": str(dialogue)})
@@ -158,8 +167,11 @@ func _advance_story() -> void:
 			event_unlocked.emit(story_stage, source_floor, unlock_number)
 		elif command.has("unlock_location"):
 			GameState.advance_location(str(command.unlock_location), str(command.cue_id))
+		elif command.has("compact_dialogue"):
+			compact_dialogue_changed.emit(bool(command.compact_dialogue))
 		elif command.has("destination"):
 			pending_destination = int(command.destination)
+			pending_destination_floor = int(command.get("destination_floor", DataLoader.ENTRY_FLOOR))
 			pending_story_event = int(command.get("story_event", 0))
 		else:
 			break
@@ -175,7 +187,7 @@ func _advance_story() -> void:
 		completed.emit(story_stage, source_floor, current_event_number)
 		if pending_destination >= 0:
 			# Travel after the end of the source scene, including any remaining dialogue.
-			open_story_destination.call_deferred(pending_destination, pending_story_event)
+			open_story_destination.call_deferred(pending_destination, pending_story_event, pending_destination_floor)
 		return
 	var line: Dictionary = lines[current_index]
 	if line.has("cue"):
@@ -198,16 +210,20 @@ func parse_story_destination(target: String) -> Dictionary:
 	for location in DataLoader.LOCATIONS:
 		if not target.begins_with(location):
 			continue
-		var event := target.trim_prefix(location)
+		var parts := target.trim_prefix(location).split("@")
+		var event := parts[0]
 		if not event.is_valid_int() or int(event) <= 0:
 			continue
+		if parts.size() > 2 or (parts.size() == 2 and not parts[1].is_valid_int()):
+			continue
+		var floor := int(parts[1]) if parts.size() == 2 else DataLoader.ENTRY_FLOOR
 		var stage := DataLoader.stage_for_location(location)
-		if FileAccess.file_exists(DataLoader.floor_path(stage, DataLoader.ENTRY_FLOOR)) and FileAccess.file_exists(DataLoader.story_path(stage, str(int(event)))):
-			return {"destination": stage, "story_event": int(event)}
+		if FileAccess.file_exists(DataLoader.floor_path(stage, floor)) and FileAccess.file_exists(DataLoader.story_path(stage, str(int(event)))):
+			return {"destination": stage, "destination_floor": floor, "story_event": int(event)}
 	return {}
 
-func open_story_destination(stage: int, event_number: int) -> void:
-	GameState.travel_to(stage, DataLoader.ENTRY_FLOOR)
+func open_story_destination(stage: int, event_number: int, floor := DataLoader.ENTRY_FLOOR) -> void:
+	GameState.travel_to(stage, floor)
 	if event_number > 0:
 		start_event(event_number)
 
@@ -216,10 +232,10 @@ func run_current_cue() -> void:
 		var cue := str(lines[current_index].cue)
 		if cue == "timefly":
 			time_skip_requested.emit()
-		elif cue == "playerattack":
+		elif cue in ["playerattack", "holylight"]:
 			var player := get_tree().get_first_node_in_group("player") as CastlePlayer
 			if is_instance_valid(player):
-				var cast := player.cast_story_spell()
+				var cast := player.cast_story_spell(cue == "holylight")
 				await cast.finished
 			finish_story_cue()
 		else:

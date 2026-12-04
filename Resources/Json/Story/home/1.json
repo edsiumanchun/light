@@ -11,19 +11,38 @@
 	  "leftPrefab": "playerkid",
 	  "rightPrefab": "teacher",
 	  "dialogue": [
-        "今天的功課就到這裡。靈藏，把書收好，歇一歇吧。"
+        "今天的課就到這裡了。"
+	  ]
+	},
+	{
+	  "name": "player",
+	  "dialogue": [
+        "感謝老師教導。"
+	  ]
+	},
+	{
+	  "name": "teacher",
+	  "dialogue": [
+	  		"靈藏，最近天氣冷了很多，你最好多穿一點。",
+	  		"家中的綿被足夠嗎？"
+	  ]
+	},
+	{
+	  "name": "player",
+	  "dialogue": [
+        "夠用的，老師。"
+	  ]
+	},
+	{
+	  "name": "teacher",
+	  "dialogue": [
+	  		"那就好了，這樣我先回去。"
 	  ]
 	},
 	{
 	  "name": "player",
 	  "dialogue": [
         "老師慢走。"
-	  ]
-	},
-	{
-	  "name": "teacher",
-	  "dialogue": [
-        "免送了。"
 	  ]
 	},
 	{

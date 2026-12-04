@@ -2,10 +2,14 @@ extends Node2D
 
 const CHARGE_SECONDS := 0.42
 const BURST_SECONDS := 1.55
+const BEAM_END := 1.25
+const GUST_END := 1.90
+const ERUPTION_END := 3.15
 const WIND_COLOR := Color("#76f1ff")
 const GOLD_COLOR := Color("#ffda88")
 
 var elapsed := 0.0
+var holy_light := false
 var streaks: Array[Vector4] = []
 var light: PointLight2D
 
@@ -42,7 +46,8 @@ func _ready() -> void:
 
 func play() -> Tween:
 	var tween := create_tween()
-	tween.tween_method(_set_elapsed, 0.0, CHARGE_SECONDS + BURST_SECONDS, CHARGE_SECONDS + BURST_SECONDS)
+	var duration := ERUPTION_END if holy_light else CHARGE_SECONDS + BURST_SECONDS
+	tween.tween_method(_set_elapsed, 0.0, duration, duration)
 	tween.tween_callback(queue_free)
 	return tween
 
@@ -50,9 +55,17 @@ func _set_elapsed(value: float) -> void:
 	elapsed = value
 	var burst := elapsed - CHARGE_SECONDS
 	light.energy = pow(elapsed / CHARGE_SECONDS, 2.0) * 0.85 if burst < 0.0 else 1.5 * exp(-burst * 4.5)
+	if holy_light:
+		if elapsed < BEAM_END:
+			light.energy = 1.4 * (1.0 - elapsed / BEAM_END)
+		else:
+			light.energy = 0.0 if elapsed < GUST_END else 2.1 * exp(-(elapsed - GUST_END) * 3.2)
 	queue_redraw()
 
 func _draw() -> void:
+	if holy_light:
+		_draw_holy_light()
+		return
 	var burst := elapsed - CHARGE_SECONDS
 	var charge := clampf(elapsed / CHARGE_SECONDS, 0.0, 1.0)
 	var pulse := charge if burst < 0.0 else exp(-burst * 4.3)
@@ -114,6 +127,42 @@ func _draw() -> void:
 		var color := GOLD_COLOR if index % 4 == 0 else WIND_COLOR
 		draw_line(head - direction * (6.0 + streak.w * 7.0), head, _tint(color, opacity), streak.w, true)
 		draw_circle(head, streak.w * 0.75, _tint(Color.WHITE, opacity), true, -1.0, true)
+
+func _draw_holy_light() -> void:
+	if elapsed < BEAM_END:
+		var remaining := 1.0 - elapsed / BEAM_END
+		_draw_light_column(88.0 * smoothstep(0.0, 1.0, remaining), 690.0, remaining)
+		return
+	if elapsed < GUST_END:
+		for index in range(42):
+			var streak := streaks[index]
+			var age := (elapsed - BEAM_END - streak.z * 0.8) / 0.39
+			if age < 0.0 or age >= 1.0:
+				continue
+			var head := Vector2(lerpf(-230.0, 420.0, age), -32.0 - float(index % 13) * 17.0)
+			head.y -= sin(age * PI) * (18.0 + streak.w * 9.0)
+			draw_line(head - Vector2(22.0 + streak.w * 18.0, 9.0), head,
+				_tint(WIND_COLOR, sin(age * PI) * 0.60), streak.w, true)
+		return
+	var progress := (elapsed - GUST_END) / (ERUPTION_END - GUST_END)
+	var fade := 1.0 - smoothstep(0.28, 1.0, progress)
+	_draw_light_column(76.0 * fade, 690.0 * minf(progress * 5.0, 1.0), fade)
+	for index in range(streaks.size()):
+		var streak := streaks[index]
+		var age := elapsed - GUST_END - streak.z
+		if age < 0.0 or age >= 0.85:
+			continue
+		var head := Vector2(streak.x * (10.0 + age * 90.0), -age * streak.y * 1.5)
+		draw_line(head + Vector2(0.0, 8.0 + streak.w * 12.0), head,
+			_tint(GOLD_COLOR, sin(age / 0.85 * PI) * fade), streak.w, true)
+
+func _draw_light_column(width: float, height: float, opacity: float) -> void:
+	if width <= 0.0 or height <= 0.0:
+		return
+	for layer in range(7, 0, -1):
+		var half_width := width * layer / 7.0
+		draw_rect(Rect2(-half_width, -height, half_width * 2.0, height),
+			_tint(Color.WHITE if layer <= 2 else GOLD_COLOR, opacity * (0.32 if layer <= 2 else 0.11)))
 
 func _tint(color: Color, opacity: float) -> Color:
 	return Color(color, opacity)

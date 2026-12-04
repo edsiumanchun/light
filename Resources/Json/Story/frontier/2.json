@@ -1,69 +1,82 @@
 {
+  "notes": "如設成 老師一直為三垢石奔波 在找誰在研究這 各國都禁止的東西? 然後阻止 為了蒼生之類? 因為 三垢石最終會令人變成妖魔",
   "storyArray": [
-    {
-      "name": "event",
-      "dialogue": [
-        "黛苓回到客棧，見婆婆和霜月已在大堂坐下。"
-      ]
-    },
-    {
-      "name": "teacher",
-      "leftPrefab": "teacher",
-      "rightPrefab": "grandmom",
-      "dialogue": [
-        "我在外頭找了一圈，沒見著其他人。"
-      ]
-    },
-    {
-      "name": "player",
-      "dialogue": [
-        "老師，我在地下室找到她們。兩人都被閘門困住了。"
-      ]
-    },
-    {
-      "name": "nurse",
-      "rightPrefab": "nurse",
-      "dialogue": [
-        "你好，我叫霜月。這是我嬤嬤。"
-      ]
-    },
-    {
-      "name": "teacher",
-      "rightPrefab": "grandmom",
-      "dialogue": [
-        "婆婆，您可有受傷？"
-      ]
-    },
-    {
-      "name": "grandmom",
-      "dialogue": [
-        "我沒事。沙塵暴一來，我便帶霜月到地下室避風，誰知閘門卡住了。"
-      ]
-    },
-    {
-      "name": "nurse",
-      "dialogue": [
-        "我也沒事，多謝姐姐把我們救出來。"
-      ]
-    },
-    {
-      "name": "teacher",
-      "dialogue": [
-        "你們都平安，我就放心了。",
-        "靈藏，天色不早，你爹怕是等急了。"
-      ]
-    },
-    {
-      "name": "player",
-      "dialogue": [
-        "婆婆、霜月，你們好好歇著...我們先告辭了。"
-      ]
-    },
-    {
-      "name": "event",
-      "dialogue": [
-        "gotohome"
-      ]
-    }
+	{
+	  "name": "sage",
+	  "leftPrefab": "player",
+	  "rightPrefab": "sage",
+	  "dialogue": [
+		"咳咳……我多日沒吃東西了。",
+        "可否討口飯吃？"
+	  ]
+	},
+	{
+	  "name": "event",
+	  "dialogue": [
+        "donate"
+	  ]
+	},
+	{
+	  "name": "sage",
+	  "dialogue": [
+        "謝謝你...萍水相逢，難得遇上好心人。"
+	  ]
+	},
+	{
+	  "name": "player",
+	  "dialogue": [
+		"老人家，我想打聽我爹的下落。",
+		"他多年前被徵來修城，左腿有傷。",
+        "他走路不方便，不知可曾見過他？"
+	  ]
+	},
+	{
+	  "name": "sage",
+	  "dialogue": [
+		"當年的事，老朽知道得不多。",
+        "不過，有人常替修城的人看傷……你或可向他打聽。"
+	  ]
+	},
+	{
+	  "name": "player",
+	  "dialogue": [
+        "不知現在能到哪裡找他？"
+	  ]
+	},
+	{
+	  "name": "sage",
+	  "dialogue": [
+        "前些日子，他進了這座古穴採藥，至今還沒回來。"
+	  ]
+	},
+	{
+	  "name": "player",
+	  "dialogue": [
+        "多謝指點。老人家，請多保重。"
+	  ]
+	},
+	{
+	  "name": "event",
+	  "dialogue": [
+		"ghostshow",
+		"playerturn",
+		"holylight",
+		"playerturn",
+        "playeridle"
+	  ]
+	},
+	{
+	  "name": "sage",
+	  "dialogue": [
+        "這是……失傳已久的「哈嘎魯那聖光」？",
+        "年紀輕輕，竟能使出這般本事。"
+	  ]
+	},
+	{
+	  "name": "player",
+	  "dialogue": [
+				"言重了。我也不過是一介凡夫。"
+	  ]
+	}
   ]
 }

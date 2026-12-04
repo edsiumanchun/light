@@ -63,6 +63,7 @@ var vertical_gate_min_width := 0.0
 var door_destinations: Dictionary = {}
 var plate_destinations: Dictionary = {}
 var gate_switches: Dictionary = {}
+var reset_switches: Dictionary = {}
 var camera_zoom_override := 0.0
 var jump_reference_height := 170.0
 var background_focus_y := 0.5
@@ -76,6 +77,7 @@ var has_fallback_player_position := false
 var door_player_position := Vector2.ZERO
 var has_door_player_position := false
 var teacher_exit_floor := -1
+var teacher_leaves_after_story := 0
 var teacher: StoryInteraction
 var teacher_exit_door: CastleDoor
 var father: StoryInteraction
@@ -140,9 +142,16 @@ func build(stage: int, floor: int) -> CastlePlayer:
 			continue
 		build_group_background(assets, group_index)
 		for asset in assets:
+			if asset.get("requiresInitialStory", false) and init_story <= 0:
+				continue
 			build_asset(asset, group_index)
 	if teacher != null and teacher_exit_door != null:
 		teacher.setup_exit(teacher_exit_door.position)
+		if bool(layout.get("teacherStartsAtExit", false)):
+			teacher.position = teacher_exit_door.position
+			teacher.hide()
+			teacher.collision_layer = 0
+			teacher.input_pickable = false
 		StoryManager.story_cue.connect(play_room_story_cue)
 	spawn_player_at_entrance()
 	grandpa_entrance = layout.get("grandpaEntrance", {})
@@ -206,9 +215,17 @@ func configure_grid(floor_definition: Dictionary, layout: Dictionary, camera_con
 	quiet_plaster = background_mode == "quiet_plaster"
 	timber_finish = str(layout.get("plateFinish", "")) == "timber"
 	teacher_exit_floor = int(layout.get("teacherExitDoorFloor", -1))
+	teacher_leaves_after_story = int(layout.get("teacherLeavesAfterStory", 0))
 	sleep_event = int(layout.get("sleepEvent", 0))
 	var init_story_value: Variant = layout.get("initStory", false)
 	init_story = GameState.current_floor if init_story_value is bool and init_story_value else int(init_story_value)
+	var intro_requirement: Dictionary = layout.get("initStoryRequires", {})
+	if not intro_requirement.is_empty():
+		var required_stage := DataLoader.stage_for_location(str(intro_requirement.location))
+		if not GameState.has_completed_story_event(required_stage, int(intro_requirement.floor), int(intro_requirement.event)):
+			init_story = 0
+		elif GameState.has_completed_story_event(GameState.current_stage, GameState.current_floor, init_story):
+			init_story = 0
 	disable_npc_interaction = bool(layout.get("disableNpcInteraction", false))
 	event_requirements = layout.get("eventRequires", {})
 	event_lock_requirements = layout.get("eventRequiresOpened", {})
@@ -237,6 +254,7 @@ func configure_grid(floor_definition: Dictionary, layout: Dictionary, camera_con
 	door_destinations = layout.get("doorDestinations", {})
 	plate_destinations = layout.get("plateDestinations", {})
 	gate_switches = layout.get("gateSwitches", {})
+	reset_switches = layout.get("resetSwitches", {})
 	camera_zoom_override = float(layout.get("cameraZoom", 0.0))
 	background_focus_y = clampf(float(layout.get("backgroundFocusY", 0.5)), 0.0, 1.0)
 	background_crop_top = clampf(float(layout.get("backgroundCropTop", 0.0)), 0.0, 0.9)
@@ -600,8 +618,8 @@ func build_plate(position: Vector2, signed_value: int, vertical: bool, group_ind
 	var has_gate := asset_name.begins_with("Gate")
 	if has_gate and GameState.unlock_all_for_testing:
 		return
-	var switch_number := int(gate_switches.get(gate_id, 0))
-	if has_gate and switch_number == 0 and GameState.is_destroyed(gate_id):
+	var switch_bindings := _gate_switch_bindings(gate_id)
+	if has_gate and switch_bindings.is_empty() and GameState.is_destroyed(gate_id):
 		return
 	var body := StaticBody2D.new()
 	body.position = position
@@ -632,10 +650,22 @@ func build_plate(position: Vector2, signed_value: int, vertical: bool, group_ind
 	var is_gate := vertical and asset_name.begins_with("Gate")
 	if is_gate:
 		plate_size.x = maxf(vertical_gate_min_width, plate_size.x * float(gate_width_scale.get("vertical", 1.0)))
-	if is_gate and switch_number > 0 and not switch_gate_decoration.is_empty():
-		var switch_gate_texture := DataLoader.texture("Decorations", switch_gate_decoration)
+	var gate_art_width_ratio := 1.0
+	if is_gate and not switch_bindings.is_empty() and not switch_gate_decoration.is_empty():
+		var decoration := switch_gate_decoration
+		if decoration == "Inn/StorehouseGate":
+			var required_count := switch_bindings.size()
+			if switch_bindings[0] is Array:
+				required_count = 1
+			if required_count >= 1 and required_count <= 3:
+				decoration += str(required_count)
+		var switch_gate_texture := DataLoader.texture("Decorations", decoration)
 		if switch_gate_texture != null:
 			sprite.texture = switch_gate_texture
+			if decoration != switch_gate_decoration:
+				var original_texture := DataLoader.texture("Decorations", switch_gate_decoration)
+				if original_texture != null:
+					gate_art_width_ratio = float(switch_gate_texture.get_width()) / original_texture.get_width()
 	elif not gate_decoration.is_empty() and vertical and METAL_GATE_COLORS.has(asset_name):
 		var gate_texture := DataLoader.texture("Decorations", gate_decoration)
 		if gate_texture != null:
@@ -679,7 +709,7 @@ func build_plate(position: Vector2, signed_value: int, vertical: bool, group_ind
 			plate_size.y = maxf(1.0, floor_top - ceiling_bottom)
 			position.y = (ceiling_bottom + floor_top) * 0.5
 			var visible_rect := sprite_visible_rect(sprite)
-			sprite.scale *= plate_size / visible_rect.size
+			sprite.scale *= Vector2(plate_size.x * gate_art_width_ratio, plate_size.y) / visible_rect.size
 			sprite.position = -sprite_visible_rect(sprite).get_center()
 	else:
 		position.y = clampf(
@@ -702,7 +732,7 @@ func build_plate(position: Vector2, signed_value: int, vertical: bool, group_ind
 		body.set("retracts_down", horizontal_gate)
 		body.set("key_name", asset_name.trim_prefix("Gate"))
 		body.set("persistent_id", gate_id)
-		body.set("switch_controlled", switch_number > 0)
+		body.set("switch_controlled", not switch_bindings.is_empty())
 	elif asset_name.begins_with("GoDown"):
 		body.set_script(EXIT_SCRIPT)
 		body.collision_layer = 5
@@ -719,8 +749,8 @@ func build_plate(position: Vector2, signed_value: int, vertical: bool, group_ind
 		body.collision_layer = 5
 		body.set("direction", -1)
 	add_child(body)
-	if has_gate and switch_number > 0 and GameState.is_destroyed("switch_%d" % switch_number):
-		(body as CastleGate).set_retracted(true, false)
+	if has_gate and not switch_bindings.is_empty():
+		(body as CastleGate).set_retracted(_gate_switches_satisfied(switch_bindings), false)
 
 func add_timber_post_side(parent: Node2D, width: float, height: float, extension: float) -> void:
 	var top := Vector2(width * 0.5, -height * 0.5)
@@ -845,6 +875,7 @@ func build_door(position: Vector2, target_floor: int, ceiling_boundary_y: float)
 		sprite.scale *= max_height / visible_rect.size.y
 		visible_rect = interaction_sprite_rect(sprite)
 	seat_interactable_art(door, sprite, visible_rect, inset)
+	sprite.visible = bool(destination.get("showArt", true))
 	sprite.z_index = int(destination.get("artZ", -1))
 	var notice_text := str(destination.get("notice", ""))
 	if not notice_text.is_empty():
@@ -894,8 +925,9 @@ func build_door(position: Vector2, target_floor: int, ceiling_boundary_y: float)
 
 func build_door_switch(position: Vector2, switch_number: int) -> void:
 	var id := "switch_%d" % switch_number
-	var reusable := gate_switches.values().any(func(value): return int(value) == switch_number)
-	var is_on := GameState.is_destroyed(id)
+	var reset_targets: Array = reset_switches.get(str(switch_number), [])
+	var reusable := not reset_targets.is_empty() or gate_switches.keys().any(func(gate_id): return _gate_switch_uses(_gate_switch_bindings(gate_id), switch_number))
+	var is_on := reset_targets.is_empty() and GameState.is_destroyed(id)
 	if is_on and not reusable:
 		return
 	var trigger := DOOR_SWITCH_SCRIPT.new()
@@ -903,7 +935,11 @@ func build_door_switch(position: Vector2, switch_number: int) -> void:
 	trigger.persistent_id = id
 	trigger.reusable = reusable
 	trigger.is_on = is_on
-	trigger.changed.connect(_set_switch_gates.bind(switch_number))
+	trigger.resets_gates = not reset_targets.is_empty()
+	if trigger.resets_gates:
+		trigger.changed.connect(_reset_gate_switches.bind(reset_targets))
+	else:
+		trigger.changed.connect(_set_switch_gates.bind(switch_number))
 	trigger.collision_layer = 4
 	trigger.collision_mask = 0
 	var sprite := add_sprite(trigger, "Triggers", switch_sprite)
@@ -932,11 +968,50 @@ func seat_interactable_art(area: Area2D, sprite: Sprite2D, bounds: Rect2, inset:
 	sprite.position = Vector2(-bounds.get_center().x, -bounds.end.y - inset)
 	add_collision_at(area, bounds.size, sprite.position + bounds.get_center())
 
-func _set_switch_gates(is_on: bool, switch_number: int) -> void:
-	for child in get_children():
-		if child is CastleGate and not child.is_queued_for_deletion() and int(gate_switches.get(child.persistent_id, 0)) == switch_number:
-			child.set_retracted(is_on)
+func _reset_gate_switches(_is_on: bool, numbers: Array) -> void:
+	var ids: Array[String] = []
+	for number in numbers:
+		ids.append("switch_%d" % int(number))
+	GameState.clear_destroyed_objects(ids)
+	for trigger in switches_by_position.values():
+		if is_instance_valid(trigger) and ids.has(trigger.persistent_id):
+			trigger.reset_lever()
+	for number in numbers:
+		_apply_gate_switch(int(number))
 	refresh_event_interactions()
+
+func _set_switch_gates(_is_on: bool, switch_number: int) -> void:
+	_apply_gate_switch(switch_number)
+	refresh_event_interactions()
+
+func _gate_switch_bindings(gate_id: String) -> Array:
+	var binding: Variant = gate_switches.get(gate_id, 0)
+	if binding is Array:
+		return binding
+	return [binding] if int(binding) != 0 else []
+
+func _gate_switch_uses(bindings: Array, switch_number: int) -> bool:
+	return bindings.any(func(binding):
+		if binding is Array:
+			return _gate_switch_uses(binding, switch_number)
+		return absi(int(binding)) == switch_number
+	)
+
+func _gate_switches_satisfied(bindings: Array) -> bool:
+	# Nested arrays are alternative ways to open the same gate.
+	if not bindings.is_empty() and bindings[0] is Array:
+		return bindings.any(func(alternative): return _gate_switches_satisfied(alternative))
+	return bindings.all(func(binding):
+		var number := int(binding)
+		return GameState.is_destroyed("switch_%d" % absi(number)) != (number < 0)
+	)
+
+func _apply_gate_switch(switch_number: int) -> void:
+	for child in get_children():
+		if child is CastleGate and not child.is_queued_for_deletion():
+			var bindings := _gate_switch_bindings(child.persistent_id)
+			if _gate_switch_uses(bindings, switch_number):
+				child.set_retracted(_gate_switches_satisfied(bindings))
 
 func build_story_event(position: Vector2, story_floor: int) -> void:
 	var event := Area2D.new()
@@ -969,6 +1044,9 @@ func build_story_character(position: Vector2, index: int) -> void:
 	if index < 0 or index >= names.size():
 		return
 	var character_name := str(names[index])
+	if character_name == "StorySage" and teacher_leaves_after_story > 0:
+		if GameState.has_completed_location_story(GameState.current_stage, teacher_leaves_after_story):
+			return
 	var character := STORY_SCRIPT.new() as StoryInteraction
 	character.position = position
 	var visual_size := Vector2(80, 120)
@@ -1071,6 +1149,12 @@ func refresh_event_interactions() -> void:
 		if not GameState.unlock_all_for_testing and not required_lock.is_empty() and not GameState.destroyed.has(GameState.object_id(
 			GameState.current_stage, int(required_lock.floor), str(required_lock.id)
 		)):
+			if is_instance_valid(lever):
+				lever.set_story_event(0)
+			if is_instance_valid(interaction):
+				interaction.remove_from_group("interactable")
+				interaction.queue_free()
+				event_interactions[index] = null
 			continue
 		if is_instance_valid(interaction) or not GameState.meets_story_requirements(
 			GameState.current_stage, required_floor, required_event, 0

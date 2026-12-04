@@ -1,30 +1,37 @@
 {
   "storyArray": [
-    {
-      "name": "player",
-      "dialogue": [
-        "霜月？是妳在下面嗎？"
-      ],
-      "leftPrefab": "playerkid",
-      "rightPrefab": "nurse"
-    },
-    {
-      "name": "nurse",
-      "dialogue": [
-        "姐姐，我下來拿繃帶。外頭起風，窗板撞掉了卡榫，以前鎖貨用的木閘就掉下來了。"
-      ]
-    },
-    {
-      "name": "nurse",
-      "dialogue": [
-        "我沒受傷。妳沿著鐵鏈看，落石後面那根拉桿能把閘門升起來。"
-      ]
-    },
-    {
-      "name": "player",
-      "dialogue": [
-        "我去拉。妳先離閘門遠一點。"
-      ]
-    }
+	{
+	  "name": "nursekid",
+	  "leftPrefab": "playerkid",
+	  "rightPrefab": "nursekid",
+	  "dialogue": [
+        "姐姐，多謝你救我出來。"
+	  ]
+	},
+	{
+	  "name": "player",
+	  "dialogue": [
+        "不客氣。"
+	  ]
+	},
+	{
+	  "name": "nursekid",
+	  "dialogue": [
+		"風沙一來，我便躲到地下室，誰知閘門卡住了。",
+        "嬤嬤還在外頭，我不知道她怎樣了……"
+	  ]
+	},
+	{
+	  "name": "player",
+	  "dialogue": [
+        "我們先出去看看吧。"
+	  ]
+	},
+	{
+	  "name": "event",
+	  "dialogue": [
+        "startinn3@2"
+	  ]
+	}
   ]
 }

@@ -100,8 +100,11 @@ func build_test_controls() -> void:
 	reset_dialog.confirmed.connect(GameState.reset_progress_for_testing)
 	add_test_button("Reset All").pressed.connect(func(): reset_dialog.popup_centered())
 	var unlock_all_button := add_test_button("Unlock All + Keys")
-	unlock_all_button.tooltip_text = "Unlock all available destinations and bypass door and gate requirements. Top up each key type to 999."
-	unlock_all_button.pressed.connect(GameState.unlock_all_stages_for_testing)
+	unlock_all_button.tooltip_text = "Toggle temporary test access and 999 test keys."
+	unlock_all_button.pressed.connect(GameState.toggle_unlock_all_for_testing)
+	GameState.stats_changed.connect(func():
+		unlock_all_button.text = "Restore Locks" if GameState.unlock_all_for_testing else "Unlock All + Keys"
+	)
 	var lighting_button := add_test_button("日夜預覽 · 原景")
 	lighting_button.tooltip_text = "切換原景、日景與夜景。適用於靈藏的住處、月牙客棧與敦煌邊境外景。"
 	lighting_button.pressed.connect(GameState.cycle_lighting_preview)
@@ -118,6 +121,14 @@ func add_test_button(label: String) -> Button:
 	return button
 
 func _process(_delta: float) -> void:
+	var show_adult_hud := GameState.has_completed_story_event(DataLoader.stage_for_location("home"), 2, 4) or GameState.progress_for_location("frontier") > 0
+	$Margin.visible = show_adult_hud
+	$Keys.visible = show_adult_hud
+	avatar_button.visible = show_adult_hud
+	hp_bar.visible = show_adult_hud
+	mp_bar.visible = show_adult_hud
+	hp_text.visible = show_adult_hud
+	mp_text.visible = show_adult_hud
 	test_controls.visible = not StoryManager.active and not world_map.visible
 	map_button.visible = not StoryManager.active
 	if StoryManager.active:
@@ -133,6 +144,10 @@ func _process(_delta: float) -> void:
 			interact_label.text = "Locked"
 		elif door.opens_world_map:
 			interact_label.text = "Open Map"
+	elif target is StoryInteraction and target.event_number == 1 and DataLoader.location_for_stage(GameState.current_stage) == "frontier":
+		interact_label.text = "用風移開"
+	elif target != null and target.is_in_group("gate_reset"):
+		interact_label.text = "重置本層機關"
 	elif target is CastleLevelExit and target.target_floor >= 0:
 		interact_label.text = "Locked" if target.is_locked() else "Enter Cellar"
 
@@ -175,9 +190,9 @@ func refresh() -> void:
 	mp_bar.value = GameState.mp
 	hp_text.text = "%d / %d" % [GameState.hp, GameState.hp_max]
 	mp_text.text = "%d / %d" % [GameState.mp, GameState.mp_max]
-	copper_text.text = "×%d" % GameState.inventory.get("Copper", 0)
-	silver_text.text = "×%d" % GameState.inventory.get("Silver", 0)
-	gold_text.text = "×%d" % GameState.inventory.get("Gold", 0)
+	copper_text.text = "×%d" % GameState.displayed_inventory_count("Copper")
+	silver_text.text = "×%d" % GameState.displayed_inventory_count("Silver")
+	gold_text.text = "×%d" % GameState.displayed_inventory_count("Gold")
 	for item_name in dashboard_values:
 		var value_label: Label = dashboard_values[item_name]
-		value_label.text = str(GameState.inventory.get(item_name, 0))
+		value_label.text = str(GameState.displayed_inventory_count(item_name))

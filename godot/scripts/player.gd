@@ -51,10 +51,11 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	animate_model(delta, direction)
 
-func cast_story_spell() -> Tween:
+func cast_story_spell(holy_light := false) -> Tween:
 	var burst := SPELL_BURST.new()
+	burst.holy_light = holy_light
 	burst.name = "SpellBurst"
-	burst.position = Vector2(58.0 * facing, -68.0)
+	burst.position = Vector2(58.0 * facing, 0.0 if holy_light else -68.0)
 	burst.scale.x = facing
 	add_child(burst)
 	return burst.play()

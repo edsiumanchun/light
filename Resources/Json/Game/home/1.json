@@ -17,7 +17,7 @@
 	  "windowFrame": "Home/WinterWindowFrame"
 	},
 	"teacherExitDoorFloor": 1,
-	"doorDestinations": { "1": { "floor": -1, "openMap": true, "decoration": "ClosedMapExitDoor", "requiresEvent": 2 } },
+	"doorDestinations": { "1": { "floor": 2, "decoration": "ClosedMapExitDoor", "fitUnderPlate": false, "requiresEvent": 2 } },
 	"backgroundPropInset": 8,
 	"sleepEvent": 2,
 	"backgroundLighting": {
@@ -31,7 +31,7 @@
 	"cameraZoom": 1.0,
 	"hidePlates": true,
 	"assetScales": {
-	  "Decorations/ClosedMapExitDoor": 0.465,
+	  "Decorations/ClosedMapExitDoor": 0.34,
 	  "Decorations/BedStory25DPlain": 0.68,
 	  "Decorations/TeachingTableStory25D": 0.5,
 	  "Decorations/LampStory25D": 0.46,

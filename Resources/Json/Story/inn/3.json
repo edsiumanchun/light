@@ -1,18 +1,66 @@
 {
   "storyArray": [
-    {
-      "name": "nurse",
-      "dialogue": [
-        "門開了！繃帶在我這裡，藥材也帶上。婆婆怎樣了？"
-      ],
-      "leftPrefab": "playerkid",
-      "rightPrefab": "nurse"
-    },
-    {
-      "name": "player",
-      "dialogue": [
-        "老師和爺爺在照看她。我們一起上去。"
-      ]
-    }
+	{
+	  "name": "event",
+	  "dialogue": [
+        "teacherback"
+	  ]
+	},
+	{
+	  "name": "player",
+	  "leftPrefab": "playerkid",
+	  "dialogue": [
+        "老師，霜月的嬤嬤還在外頭。你可有見到她？"
+	  ]
+	},
+	{
+	  "name": "teacher",
+	  "rightPrefab": "teacher",
+	  "dialogue": [
+        "找到了。她受了點傷，老先生已帶她去玉門藥谷休養。"
+	  ]
+	},
+	{
+	  "name": "nursekid",
+	  "rightPrefab": "nursekid",
+	  "dialogue": [
+        "嬤嬤平安就好……"
+	  ]
+	},
+	{
+	  "name": "teacher",
+	  "rightPrefab": "teacher",
+	  "dialogue": [
+        "霜月，你還有甚麼要我幫忙的嗎？"
+	  ]
+	},
+	{
+	  "name": "nursekid",
+	  "rightPrefab": "nursekid",
+	  "dialogue": [
+        "我沒受傷，能照顧自己。客棧的夥計待會兒也會回來。"
+	  ]
+	},
+	{
+	  "name": "teacher",
+	  "rightPrefab": "teacher",
+	  "dialogue": [
+		"那我就放心了。",
+        "靈藏，我先送你回家。你爹怕是等急了。"
+	  ]
+	},
+	{
+	  "name": "player",
+	  "rightPrefab": "nursekid",
+	  "dialogue": [
+        "霜月，你先歇著。我改日再來看你。"
+	  ]
+	},
+	{
+	  "name": "event",
+	  "dialogue": [
+        "starthome4@2"
+	  ]
+	}
   ]
 }

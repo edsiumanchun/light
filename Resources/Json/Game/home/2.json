@@ -1,0 +1,100 @@
+{
+  "layout": {
+    "initStory": 4,
+    "initStoryRequires": {"location": "inn", "floor": 2, "event": 3},
+    "disableNpcInteraction": true,
+    "columns": 11,
+    "rows": 5,
+    "cellWidth": 131,
+    "cellHeight": 136,
+    "jumpReferenceHeight": 170,
+    "cameraZoom": 1.0,
+    "backgroundMode": "image",
+    "backgroundCropTop": 0.13,
+    "dayNightBase": "night",
+    "hidePlates": true,
+    "assetScales": {
+      "Decorations/ClosedMapExitDoor": 0.38
+    },
+    "doorDestinations": {
+      "1": {
+        "floor": 1,
+        "decoration": "ClosedMapExitDoor",
+        "showArt": false,
+        "fitUnderPlate": false
+      },
+      "2": {
+        "floor": -1,
+        "openMap": true,
+        "decoration": "Frontier/RouteSign",
+        "artFlipH": true
+      }
+    }
+  },
+  "camera": {
+    "visibleRows": 5,
+    "followPlayerX": true,
+    "followPlayerY": false
+  },
+  "assets0": [
+    {
+      "name": "Background",
+      "gridArray0": [4]
+    },
+    {
+      "name": "Audio",
+      "gridArray0": [1]
+    },
+    {
+      "name": "PlateH",
+      "grid": [
+        [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+        [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+        [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+      ]
+    },
+    {
+      "name": "PlateV",
+      "grid": [
+        [6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6],
+        [6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6],
+        [6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6],
+        [6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6],
+        [6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6]
+      ]
+    },
+    {
+      "name": "Object",
+      "grid": [
+        [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        [0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0],
+        [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+      ]
+    },
+    {
+      "name": "Object",
+      "requiresInitialStory": true,
+      "grid": [
+        [],
+        [],
+        [],
+        [0, 0, 0, 0, 6, 3, 7]
+      ]
+    },
+    {
+      "name": "Door",
+      "grid": [
+        [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        [0, 0, 0, 1, 0, 0, 0, 0, 0, 2, 0],
+        [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+      ]
+    }
+  ]
+}

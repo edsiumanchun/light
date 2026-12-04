@@ -1,9 +1,9 @@
 {
   "paths": {
-    "backgrounds": ["ScaleHoly", "StoryHomeWinter", "StoryWallModular", "Liuhe/Plaster"],
+    "backgrounds": ["ScaleHoly", "StoryHomeWinter", "StoryWallModular", "Liuhe/Plaster", "Home/SnowyHomeExterior"],
     "plateH": ["City", "GoUp", "GoDown","Space","Wood"],
     "plateV": ["City","GateCopper","GateSilver","GateGold", "GateExit","Space","Wood"],
-    "characters": ["Player","StoryShop","StorySage","StoryRosiaSleep","StoryFather"],
+    "characters": ["Player","StoryShop","StorySage","StoryRosiaSleep","StoryFather","StoryFatherStanding","StoryGuard"],
     "bosses": ["BossBone"],
     "enemies": ["EnemyBone", "EnemyBat", "Enemy1"],
     "gems": ["Ethics", "Concentration", "Wisdom", "Greed", "Hatred", "Delusion",  "Greed2", "BossFlower"],
