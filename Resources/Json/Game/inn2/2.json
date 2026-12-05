@@ -1,0 +1,22 @@
+{
+  "layout": {
+    "initStory": 0,
+    "teacherExitDoorFloor": -1,
+    "teacherLeavesAfterStory": 0,
+    "dayNightDefault": "day",
+    "dayNightPalette": "desert_morning",
+    "dayNightBackgroundBase": "day",
+    "doorDestinations": {
+      "1": { "floor": -1, "openMap": true, "decoration": "Frontier/RouteSign" },
+      "2": { "floor": 11, "decoration": "Frontier/CrescentMoonInnDoor", "artZ": 0, "fitUnderPlate": false, "matchDaylight": true },
+      "12": { "floor": 12, "decoration": "Frontier/RouteSign", "artFlipH": true }
+    }
+  },
+  "assetOverrides": {
+    "Background": { "name": "Background", "gridArray0": [2] },
+    "Decoration": { "name": "Decoration", "grid": [[],[],[],[0,0,0,0,0,8]] },
+    "Object": { "name": "Object", "grid": [[],[],[],[0,1]] },
+    "Event": null,
+    "Door": { "name": "Door", "grid": [[],[],[],[1,0,0,0,0,2,0,0,0,0,12,0]] }
+  }
+}

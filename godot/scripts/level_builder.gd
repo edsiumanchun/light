@@ -91,7 +91,9 @@ var event_unlock_requirements: Dictionary = {}
 var event_lock_requirements: Dictionary = {}
 var event_progress_requirements: Dictionary = {}
 var once_events: Array = []
+var repeat_events: Array = []
 var rescue_rock: Node2D
+var desert_demon: Sprite2D
 var rescue_rock_offset := Vector2.ZERO
 const RESCUE_ROCK_ID := "rescue_rock"
 var object_id_prefix := ""
@@ -101,33 +103,64 @@ var event_interactions: Array[StoryInteraction] = []
 var completed_events: Dictionary = {}
 
 var daylight_base := ""
+var daylight_default := ""
+var daylight_palette := ""
 var daylight_facade := ""
 var daylight_material := ShaderMaterial.new()
+var daylight_background_base := ""
+var daylight_background_material := ShaderMaterial.new()
+var daylight_room := false
+var daylight_room_material := ShaderMaterial.new()
 
 func _ready() -> void:
 	daylight_material.shader = preload("res://godot/shaders/day_night_preview.gdshader")
+	daylight_background_material.shader = daylight_material.shader
+	daylight_room_material.shader = daylight_material.shader
 	GameState.day_night_preview_changed.connect(update_daylight_preview)
 
 func update_daylight_preview() -> void:
+	var lighting := GameState.lighting_preview
+	if lighting == GameState.LightingPreview.ORIGINAL:
+		match daylight_default:
+			"day": lighting = GameState.LightingPreview.DAY
+			"night": lighting = GameState.LightingPreview.NIGHT
+	daylight_material.set_shader_parameter("grade", daylight_grade(lighting, daylight_base))
+	var background_grade := daylight_grade(lighting, daylight_background_base)
+	daylight_background_material.set_shader_parameter("grade", 5 if background_grade == 4 else background_grade)
+	daylight_room_material.set_shader_parameter("grade", 6 if lighting == GameState.LightingPreview.DAY else 0)
+
+func daylight_grade(lighting: int, source_base: String) -> int:
 	var grade := 0
-	if GameState.lighting_preview == GameState.LightingPreview.DAY and daylight_base == "night":
+	if lighting == GameState.LightingPreview.DAY and source_base == "night":
 		grade = 1
-	elif GameState.lighting_preview == GameState.LightingPreview.NIGHT and daylight_base == "day":
+	elif lighting == GameState.LightingPreview.NIGHT and source_base == "day":
 		grade = 2
-	daylight_material.set_shader_parameter("grade", grade)
+	if daylight_palette == "desert_morning" and lighting != GameState.LightingPreview.NIGHT:
+		grade = 3 if source_base == "night" else 4
+	return grade
 
 func preview_daylight_on(sprite: Sprite2D) -> void:
 	if not daylight_base.is_empty() and sprite.material == null:
 		sprite.material = daylight_material
 
+func preview_scenery_daylight_on(sprite: Sprite2D) -> void:
+	if daylight_background_base.is_empty():
+		preview_daylight_on(sprite)
+	else:
+		sprite.material = daylight_background_material
+
 func build(stage: int, floor: int) -> CastlePlayer:
 	clear_level()
-	config = DataLoader.stage_config(stage)
+	config = DataLoader.stage_config(stage, floor)
 	paths = config.get("paths", {})
 	index_enemy_data(DataLoader.enemy_data(stage))
 	var floor_definition := DataLoader.floor_data(stage, floor)
 	var layout: Dictionary = floor_definition.get("layout", {})
 	daylight_base = str(layout.get("dayNightBase", ""))
+	daylight_background_base = str(layout.get("dayNightBackgroundBase", ""))
+	daylight_room = bool(layout.get("dayNightRoom", false))
+	daylight_default = str(layout.get("dayNightDefault", ""))
+	daylight_palette = str(layout.get("dayNightPalette", ""))
 	daylight_facade = str(layout.get("dayNightFacade", ""))
 	update_daylight_preview()
 	configure_grid(
@@ -158,7 +191,7 @@ func build(stage: int, floor: int) -> CastlePlayer:
 	var rescue: Dictionary = layout.get("rockRescue", {})
 	if not rescue.is_empty():
 		build_rock_rescue(rescue)
-	if not rescue.is_empty() or not grandpa_entrance.is_empty():
+	if not rescue.is_empty() or not grandpa_entrance.is_empty() or bool(layout.get("desertDemonScene", false)):
 		if not StoryManager.story_cue.is_connected(play_room_story_cue):
 			StoryManager.story_cue.connect(play_room_story_cue)
 	if not event_cells.is_empty():
@@ -231,6 +264,7 @@ func configure_grid(floor_definition: Dictionary, layout: Dictionary, camera_con
 	event_lock_requirements = layout.get("eventRequiresOpened", {})
 	event_progress_requirements = layout.get("eventProgress", {})
 	once_events = layout.get("onceEvents", [])
+	repeat_events = layout.get("repeatEvents", [])
 	object_id_prefix = str(layout.get("objectIdPrefix", ""))
 	event_unlock_requirements = layout.get("eventUnlocks", {}).duplicate()
 	for event_number in layout.get("lockedEvents", []):
@@ -436,7 +470,7 @@ func build_roof_exterior(exterior: Dictionary) -> void:
 		mountains.scale = Vector2.ONE * scale_factor
 		mountains.position = Vector2(center_x, content_origin_y * 0.5)
 		mountains.z_index = -110
-		preview_daylight_on(mountains)
+		preview_scenery_daylight_on(mountains)
 		add_child(mountains)
 	var roof_texture := DataLoader.texture(str(exterior.get("roofFolder", "Decorations")), str(exterior.get("roof", "")))
 	if roof_texture != null:
@@ -458,6 +492,8 @@ func build_roof_exterior(exterior: Dictionary) -> void:
 			tile.flip_h = column % 2 == 1
 			tile.scale = Vector2(tile_width, tile_height) / source.size
 			tile.position = Vector2((column + 0.5) * tile_width, -tile_height * 0.5)
+			if daylight_room:
+				preview_daylight_on(tile)
 			roof.add_child(tile)
 
 func roof_texture_region(texture: Texture2D, region: Array) -> Rect2:
@@ -532,7 +568,10 @@ func build_group_background(assets: Array, group_index: int) -> void:
 			material.set_shader_parameter("lantern_%d" % index, Vector2(float(point[0]), float(point[1])))
 		background.material = material
 	if roof_exterior.is_empty():
-		preview_daylight_on(background)
+		if not daylight_background_base.is_empty() and background.material == null:
+			background.material = daylight_background_material
+		else:
+			preview_daylight_on(background)
 	add_child(background)
 
 func build_repeated_image_background(texture: Texture2D, source: Rect2, group_index: int) -> void:
@@ -550,6 +589,8 @@ func build_repeated_image_background(texture: Texture2D, source: Rect2, group_in
 		tile.position = Vector2(left + index * tile_width, content_origin_y)
 		tile.scale = Vector2(tile_width, content_height) / source.size
 		tile.z_index = -100
+		if daylight_room:
+			tile.material = daylight_room_material
 		add_child(tile)
 
 func build_plain_panel_background(group_index: int) -> void:
@@ -858,6 +899,7 @@ func build_pickup(position: Vector2, asset_name: String, folder: String, id: Str
 
 func build_door(position: Vector2, target_floor: int, ceiling_boundary_y: float) -> void:
 	var destination: Dictionary = door_destinations.get(str(target_floor), {})
+	position.x += float(destination.get("offsetX", 0.0))
 	var door := Area2D.new()
 	door.name = "Door"
 	door.set_script(DOOR_SCRIPT)
@@ -866,6 +908,8 @@ func build_door(position: Vector2, target_floor: int, ceiling_boundary_y: float)
 	door.collision_mask = 0
 	add_child(door)
 	var sprite := add_sprite(door, "Decorations", str(destination.get("decoration", door_decoration)))
+	if bool(destination.get("matchDaylight", false)):
+		preview_daylight_on(sprite)
 	sprite.flip_h = bool(destination.get("artFlipH", false))
 	var inset := door_inset + float(destination.get("artLift", 0.0))
 	var visible_rect := interaction_sprite_rect(sprite)
@@ -909,6 +953,7 @@ func build_door(position: Vector2, target_floor: int, ceiling_boundary_y: float)
 	if destination_floor < 0 and not opens_world_map:
 		door.remove_from_group("interactable")
 	door.set("required_event", int(destination.get("requiresEvent", 0)))
+	door.set("required_event_even_in_test", bool(destination.get("requiresEventEvenInTest", false)))
 	door.set("unlock_event", int(destination.get("unlockEvent", 0)))
 	door.set("required_location_progress", int(destination.get("requiresLocationProgress", 0)))
 	door.set("key_name", str(destination.get("key", "")))
@@ -1106,7 +1151,7 @@ func build_visual(position: Vector2, asset_name: String, folder: String, solid: 
 func on_event_story_completed(stage: int, floor: int, event_number: int) -> void:
 	if stage != GameState.current_stage or floor != GameState.current_floor:
 		return
-	if event_number <= 0:
+	if event_number <= 0 or repeat_events.any(func(number): return int(number) == event_number):
 		return
 	completed_events[event_number] = true
 	refresh_event_interactions()
@@ -1168,8 +1213,13 @@ func refresh_event_interactions() -> void:
 		interaction = STORY_SCRIPT.new()
 		interaction.name = "StoryEvent%d" % number
 		interaction.event_number = number
+		interaction.allow_story_replay = repeat_events.any(func(event_number): return int(event_number) == number)
 		interaction.require_proximity = true
 		interaction.position = cell.position
+		for actor in get_children():
+			if actor is StoryInteraction and is_instance_valid(actor.model) and actor.position.is_equal_approx(cell.position):
+				interaction.dialogue_actor = actor
+				break
 		var size := Vector2(cell_size.x, maxf(cell_size.y, 100.0))
 		add_collision_at(interaction, size, Vector2(0, -size.y * 0.5))
 		add_child(interaction)
@@ -1178,6 +1228,23 @@ func refresh_event_interactions() -> void:
 func play_room_story_cue(cue: String) -> void:
 	var action: Tween
 	match cue:
+		"desertdemonshow":
+			if is_instance_valid(player) and not is_instance_valid(desert_demon):
+				desert_demon = add_sprite(self, "Enemies", "EnemyBone")
+				var bounds := sprite_visible_rect(desert_demon)
+				desert_demon.scale *= 126.0 / maxf(bounds.size.y, 1.0)
+				bounds = sprite_visible_rect(desert_demon)
+				desert_demon.position = player.position + Vector2(145.0, 0.0) - Vector2(bounds.get_center().x, bounds.end.y)
+				desert_demon.modulate.a = 0.0
+				player.facing = 1.0
+				action = create_tween()
+				action.tween_property(desert_demon, "modulate:a", 1.0, 0.45)
+		"desertdemonleave":
+			if is_instance_valid(desert_demon):
+				action = create_tween().set_parallel()
+				action.tween_property(desert_demon, "modulate:a", 0.0, 0.5)
+				action.tween_property(desert_demon, "position", desert_demon.position + Vector2(90, -50), 0.5)
+				action.chain().tween_callback(desert_demon.queue_free)
 		"grandpacome":
 			if not grandpa_entrance.is_empty():
 				var y := horizontal_plate_surface_y(content_origin_y + (float(grandpa_entrance.row) + 1.0) * cell_size.y)
@@ -1227,14 +1294,6 @@ func build_rock_rescue(config: Dictionary) -> void:
 		content_origin_x + (float(cell[0]) + 0.5) * cell_size.x,
 		horizontal_plate_surface_y(content_origin_y + (float(cell[1]) + 1.0) * cell_size.y)
 	)
-	var grandmother := Node2D.new()
-	grandmother.position = anchor + Vector2(-18.0, 0.0)
-	add_child(grandmother)
-	var figure := add_sprite(grandmother, "Decorations", "Frontier/Grandmother")
-	var figure_rect := sprite_visible_rect(figure)
-	figure.scale *= 86.0 / figure_rect.size.y
-	figure_rect = sprite_visible_rect(figure)
-	figure.position = Vector2(-figure_rect.get_center().x, -figure_rect.end.y)
 
 	rescue_rock_offset = Vector2(cell_size.x * float(config.get("slideCells", 1.0)), 0.0)
 	rescue_rock = Node2D.new()
@@ -1266,7 +1325,7 @@ func build_backdrop(position: Vector2, signed_value: int) -> void:
 		if scenery != null:
 			var view := Sprite2D.new()
 			view.name = "WindowMountains"
-			preview_daylight_on(view)
+			preview_scenery_daylight_on(view)
 			view.texture = scenery
 			var pane_size := frame.texture.get_size() * frame.scale * Vector2(0.90, 0.81)
 			var source := roof_texture_region(scenery, roof_exterior.get("windowRegion", [0, 0, 1, 1]))
@@ -1280,6 +1339,8 @@ func build_backdrop(position: Vector2, signed_value: int) -> void:
 
 func add_sprite(parent: Node, folder: String, asset_name: String, fallback := Color.WHITE) -> Sprite2D:
 	var sprite := Sprite2D.new()
+	if daylight_room and folder == "Decorations":
+		sprite.material = daylight_room_material
 	sprite.texture = DataLoader.texture(folder, asset_name)
 	if sprite.texture == null:
 		var image := Image.create(64, 96, false, Image.FORMAT_RGBA8)

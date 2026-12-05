@@ -7,20 +7,32 @@ const PORTRAIT_WIDTH := 360.0
 const INACTIVE_PORTRAIT_ALPHA := 0.35
 const SPEAKER_DISPLAY_NAMES := {
 	"frontier_shopkeeper": "絲綢商人",
-	"frontierguardportrait-v3": "官兵",
+	"frontierguardportrait-v8": "官兵",
 	"baby": "小雁",
 }
 const PORTRAIT_ALIASES := {
+	"sage": "sage-portrait-matched",
+	"shopkeeper": "shopkeeper-portrait-matched",
+	"player": "player-adult-black-haiqing",
+	"player-adult": "player-adult-black-haiqing",
+	"player-adult-hood": "player-adult-black-haiqing",
+	"player-adult-hood-v2": "player-adult-black-haiqing",
+	"player-adult-white-hood": "player-adult-black-haiqing",
 	"ghostmaria": "mariaghost",
 	"nursekid": "moonkid-soft-v3",
 	"moonkid": "moonkid-soft-v3",
 	"moonkid-soft": "moonkid-soft-v3",
 	"moon": "moon-soft",
 	"playerdad": "father",
-	"soilder": "frontierguardportrait-v3",
-	"soldier": "frontierguardportrait-v3",
-	"frontierguardportrait": "frontierguardportrait-v3",
-	"frontierguardportrait-v2": "frontierguardportrait-v3",
+	"soilder": "frontierguardportrait-v8",
+	"soldier": "frontierguardportrait-v8",
+	"frontierguardportrait": "frontierguardportrait-v8",
+	"frontierguardportrait-v2": "frontierguardportrait-v8",
+	"frontierguardportrait-v3": "frontierguardportrait-v8",
+	"frontierguardportrait-v4": "frontierguardportrait-v8",
+	"frontierguardportrait-v5": "frontierguardportrait-v8",
+	"frontierguardportrait-v6": "frontierguardportrait-v8",
+	"frontierguardportrait-v7": "frontierguardportrait-v8",
 	"teachernpc": "scout",
 }
 
@@ -72,7 +84,7 @@ func _portrait_matches_speaker(portrait: String, speaker_key: String) -> bool:
 	if portrait == speaker_key:
 		return true
 	match speaker_key:
-		"player": return portrait in ["playerkid", "playercry", "playersad", "playersurprise"]
+		"player-adult-black-haiqing": return portrait in ["playerkid", "playercry", "playersad", "playersurprise"]
 		"rosia": return portrait in ["rosiasad", "rosiahope"]
 		_: return false
 

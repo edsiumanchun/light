@@ -6,7 +6,7 @@
     "cellHeight": 170,
     "doorDestinations": {
       "10": {
-        "floor": 2,
+        "floor": 12,
         "decoration": "Frontier/TombEntrance"
       }
     },

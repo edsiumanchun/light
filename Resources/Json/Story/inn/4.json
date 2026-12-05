@@ -1,0 +1,11 @@
+{
+  "storyArray": [
+    {
+      "name": "playerkid",
+      "leftPrefab": "playerkid",
+      "dialogue": [
+        "老師說過，天黑了別亂走……沙漠那邊還是先別去吧。"
+      ]
+    }
+  ]
+}

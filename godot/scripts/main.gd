@@ -68,12 +68,37 @@ func _focus_on_player() -> void:
 	if not is_instance_valid(player):
 		StoryManager.reveal_dialogue()
 		return
-	var focus := player.global_position + Vector2(0, -70)
+	var actor := StoryManager.dialogue_actor
+	var seat := dialogue_standing_position(actor)
+	var focus := seat + Vector2(0, -70)
+	var stage_actors := Callable()
+	if is_instance_valid(actor):
+		focus.x = (seat.x + actor.global_position.x) * 0.5
+		stage_actors = func():
+			if not is_instance_valid(player) or not is_instance_valid(actor):
+				return
+			player.global_position = seat
+			player.velocity = Vector2.ZERO
+			player.reset_physics_interpolation()
+			player.facing = 1.0 if seat.x <= actor.global_position.x else -1.0
+			actor.face_direction(-player.facing)
 	if is_instance_valid(level.teacher_exit_door) and (level.sleep_event == 0 or StoryManager.current_event_number != level.sleep_event):
 		var half_width := level.view_size.x / INTERACTION_ZOOM.x * 0.5
 		focus.x = maxf(focus.x, level.teacher_exit_door.global_position.x - half_width + 48.0)
-	fade_camera_to(focus, INTERACTION_ZOOM)
+	fade_camera_to(focus, INTERACTION_ZOOM, 0.0, stage_actors)
 	camera_tween.tween_callback(StoryManager.reveal_dialogue)
+
+func dialogue_standing_position(actor: StoryInteraction) -> Vector2:
+	if is_instance_valid(actor):
+		for side in [-1.0, 1.0]:
+			var seat := actor.global_position + Vector2(side * 82.0, 0.0)
+			if seat.x < 24.0 or seat.x > level.world_size.x - 24.0:
+				continue
+			var ground := PhysicsRayQueryParameters2D.create(seat - Vector2(0, 8), seat + Vector2(0, 10), player.collision_mask, [player.get_rid()])
+			var hit := player.get_world_2d().direct_space_state.intersect_ray(ground)
+			if not hit.is_empty() and hit.normal.y < -0.7:
+				return seat
+	return player.global_position
 
 func _restore_camera() -> void:
 	fade_camera_to(gameplay_camera_position(), level.gameplay_zoom())
@@ -108,12 +133,14 @@ func clamp_camera_y(target_y: float, zoom_y: float) -> float:
 		return level.world_size.y * 0.5
 	return clampf(target_y, half_visible_height, level.world_size.y - half_visible_height)
 
-func fade_camera_to(target_position: Vector2, target_zoom: Vector2, hold_seconds := 0.0) -> void:
+func fade_camera_to(target_position: Vector2, target_zoom: Vector2, hold_seconds := 0.0, on_black := Callable()) -> void:
 	if camera_tween != null and camera_tween.is_valid():
 		camera_tween.kill()
 	camera_tween = create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
 	camera_tween.tween_property(camera_fade, "color:a", 1.0, CAMERA_FADE_SECONDS)
 	camera_tween.tween_callback(func() -> void:
+		if on_black.is_valid():
+			on_black.call()
 		camera.position = target_position
 		camera.zoom = target_zoom
 		camera.force_update_scroll()

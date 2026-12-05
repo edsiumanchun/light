@@ -33,10 +33,22 @@ var location_progress: Dictionary = {"home": 1}
 var applied_location_unlocks: Dictionary = {}
 var location_story_progress: Dictionary = {}
 var unlock_all_for_testing := false
+var age_stage_override := -1
 enum LightingPreview { ORIGINAL, DAY, NIGHT }
 var lighting_preview := LightingPreview.ORIGINAL
 var music_muted := true
 var save_path := DEFAULT_SAVE_PATH
+
+func age_stage() -> int:
+	if age_stage_override >= 0:
+		return age_stage_override
+	# Test access must not be mistaken for actual story progress.
+	var adult_inn_unlocked := int(location_progress.get("inn2", 0)) > 0
+	return 1 if adult_inn_unlocked or DataLoader.location_for_stage(current_stage) == "inn2" or has_completed_story_event(DataLoader.stage_for_location("home"), 2, 4) else 0
+
+func set_age_stage_override(value: int) -> void:
+	age_stage_override = clampi(value, -1, 1)
+	stats_changed.emit()
 
 func _ready() -> void:
 	save_path = resolve_save_path()
@@ -68,7 +80,7 @@ func apply_start_location_override() -> void:
 		stage = DataLoader.stage_for_location(location_value)
 	elif not stage_value.is_empty():
 		stage = int(stage_value) if stage_value.is_valid_int() else DataLoader.stage_for_location(stage_value)
-	var floor := DataLoader.ENTRY_FLOOR if floor_value.is_empty() else DataLoader.floor_number(stage, floor_value)
+	var floor := DataLoader.floor_number(stage, DataLoader.ENTRY_FLOOR if floor_value.is_empty() else floor_value)
 	var floor_path := DataLoader.floor_path(stage, floor)
 	if DataLoader.location_for_stage(stage).is_empty() or not FileAccess.file_exists(floor_path):
 		push_warning("Ignoring test start location because %s does not exist." % floor_path)
@@ -116,6 +128,7 @@ func reset_progress_for_testing() -> void:
 	applied_location_unlocks.clear()
 	location_story_progress.clear()
 	unlock_all_for_testing = false
+	age_stage_override = -1
 	apply_start_location_override()
 	save_game()
 	stats_changed.emit()
@@ -141,8 +154,6 @@ func travel_to(stage: int, floor: int, entrance_h := 4, entrance_v := -1, arriva
 	current_floor = floor
 	exit_h = entrance_h
 	exit_v = entrance_v
-	if DataLoader.location_for_stage(stage) == "frontier" and floor == 2:
-		advance_location("frontier", "discover_frontier_entrance")
 	save_game()
 	floor_changed.emit(current_stage, current_floor)
 
@@ -315,6 +326,8 @@ func load_game() -> void:
 	var legacy_inn_save := saved_location == "frontier" and saved_floor == 1
 	if legacy_inn_save:
 		saved_stage = DataLoader.stage_for_location("inn")
+	elif saved_location == "frontier":
+		saved_stage = DataLoader.stage_for_location("inn2")
 	if saved_floor == 0 and saved_stage >= 0 and not FileAccess.file_exists(DataLoader.floor_path(saved_stage, saved_floor)):
 		saved_floor = DataLoader.ENTRY_FLOOR
 	if saved_stage >= 0 and FileAccess.file_exists(DataLoader.floor_path(saved_stage, saved_floor)):
@@ -331,19 +344,23 @@ func load_game() -> void:
 	inventory = data.get("inventory", inventory)
 	destroyed = data.get("destroyed", destroyed)
 	story_completions = data.get("story_completions", {})
+	if story_completions.has("inn2/2/1"):
+		story_completions["inn2/11/1"] = true
 	story_unlocks = data.get("story_unlocks", {})
 	for records: Dictionary in [destroyed, story_completions, story_unlocks]:
 		for key: String in records.keys():
 			if key.begins_with("home/0/"):
 				records["home/1/" + key.trim_prefix("home/0/")] = records[key]
 				records.erase(key)
+			elif key.begins_with("frontier/") and int(key.get_slice("/", 1)) >= 3:
+				records["inn2/" + key.trim_prefix("frontier/")] = records[key]
+				records.erase(key)
 	location_progress = data.get("location_progress", {"home": 1})
 	applied_location_unlocks = data.get("applied_location_unlocks", {})
 	if legacy_inn_save or int(location_progress.get("frontier", 0)) > 0:
 		location_progress["inn"] = maxi(int(location_progress.get("inn", 0)), 1)
-	if DataLoader.location_for_stage(current_stage) == "frontier" and current_floor >= 2:
-		location_progress["frontier"] = maxi(int(location_progress.get("frontier", 0)), 1)
-		applied_location_unlocks["discover_frontier_entrance"] = true
+	if DataLoader.location_for_stage(current_stage) == "inn2" or has_completed_story_event(DataLoader.stage_for_location("home"), 2, 4):
+		location_progress["inn2"] = maxi(int(location_progress.get("inn2", 0)), 1)
 	location_story_progress = data.get("location_story_progress", {})
 	if not data.has("location_progress"):
 		if has_unlocked_story_event(0, DataLoader.ENTRY_FLOOR, 2):

@@ -1,0 +1,51 @@
+{
+  "layout": {
+    "disableNpcInteraction": true,
+    "dayNightBase": "night",
+    "dayNightDefault": "day",
+    "dayNightBackgroundBase": "day",
+    "dayNightRoom": true,
+    "repeatEvents": [1],
+    "columns": 8,
+    "rows": 1,
+    "verticalAlign": "bottom",
+    "cameraZoom": 1.0,
+    "cellWidth": 131,
+    "cellHeight": 375,
+    "jumpReferenceHeight": 170,
+    "backgroundMode": "image",
+    "backgroundRepeatRegion": [0, 0, 1, 1],
+    "roofExterior": {
+      "roof": "Inn/CrescentMoonInnNight",
+      "roofFolder": "Decorations",
+      "roofTileRegion": [0.4, 0.139, 0.19, 0.116],
+      "roofTiles": 3,
+      "mountains": "Frontier/OpenDesert",
+      "mountainRegion": [0, 0.18, 1, 0.64],
+      "windowFrame": "Home/WinterWindowFrame",
+      "windowScenery": "Frontier/OpenDesert",
+      "windowRegion": [0.05, 0.43, 0.68, 0.48]
+    },
+    "plateFinish": "timber",
+    "doorDecoration": "Frontier/CrescentMoonInnDoor",
+    "doorDestinations": { "2": { "offsetX": 65.5 } },
+    "assetScales": {
+      "Decorations/Home/WinterWindowFrame": 0.27,
+      "Decorations/Frontier/CrescentMoonInnDoor": [0.35, 0.365],
+      "Decorations/LampStory25D": 0.46,
+      "Decorations/Inn/DiningTable": 0.105,
+      "Decorations/Inn/InnkeeperCounter": 0.11
+    }
+  },
+  "camera": { "visibleRows": 1, "followPlayerX": false, "followPlayerY": false },
+  "assets0": [
+    { "name": "Background", "gridArray0": [6] },
+    { "name": "PlateH", "grid": [[5,5,5,5,5,5,5,5],[5,5,5,5,5,5,5,5]] },
+    { "name": "PlateV", "grid": [[7,0,0,0,0,0,0,0,7]] },
+    { "name": "Object", "grid": [[0,1,0,0,0,2,0,0]] },
+    { "name": "Decoration", "grid": [[9,0,14,0,0,15,0,0]] },
+    { "name": "Door", "grid": [[0,0,0,2,0,0,0,0]] },
+    { "name": "Event", "grid": [[0,0,0,0,0,1,0,0]] },
+    { "name": "Backdrop", "grid": [[0,0,13,0,0,0,13,0]] }
+  ]
+}

@@ -1,22 +1,102 @@
 {
+  "notes": "如設成 老師一直為三垢石奔波 在找誰在研究這 各國都禁止的東西? 然後阻止 為了蒼生之類? 因為 三垢石最終會令人變成妖魔",
   "storyArray": [
-    {
-      "name": "event",
-      "dialogue": ["zoomout"]
-    },
-    {
-      "name": "player",
-      "leftPrefab": "player",
-      "dialogue": [
-        "前面的路被石頭堵住了。我試著用風把它移開。"
-      ]
-    },
-    {
-      "name": "event",
-      "dialogue": [
-        "zoomit",
-        "moverock"
-      ]
-    }
+	{
+	  "name": "player",
+	  "dialogue": [
+        "老闆，霜月如今還在這裡嗎？"
+	  ],
+	  "leftPrefab": "player",
+	  "rightPrefab": "shopkeeper"
+	},
+	{
+	  "name": "shopkeeper",
+	  "dialogue": [
+        "霜月把客棧託給我打理了。你是來找她的？"
+	  ]
+	},
+	{
+	  "name": "player",
+	  "dialogue": [
+		"原想順道看看她。還想打聽一件事。",
+        "當年因瘟疫封上的關口，如今可重開了？"
+	  ]
+	},
+	{
+	  "name": "shopkeeper",
+	  "dialogue": [
+        "早已重開了。你要往關外去？"
+	  ]
+	},
+	{
+	  "name": "player",
+	  "dialogue": [
+        "聽說這裡是賣消息的，不知掌櫃這兒是怎麼做交易的？"
+	  ]
+	},
+	{
+	  "name": "shopkeeper",
+	  "dialogue": [
+        "你先說想打聽甚麼。我若知道，就跟你談價。銀兩不收，只收三垢石。"
+	  ]
+	},
+	{
+	  "name": "player",
+	  "dialogue": [
+		"我想找我爹。他多年前被徵去修城，左腿有舊傷。",
+        "掌櫃可曾聽過他的消息？"
+	  ]
+	},
+	{
+	  "name": "shopkeeper",
+	  "dialogue": [
+        "有位藥師常替修城的工人看傷。你去問他，或許有些眉目。"
+	  ]
+	},
+	{
+	  "name": "player",
+	  "dialogue": [
+        "不知在哪裡能找到他？"
+	  ]
+	},
+	{
+	  "name": "shopkeeper",
+	  "dialogue": [
+        "他前些日子進了客棧右邊的古穴採藥，至今還沒回來。"
+	  ]
+	},
+	{
+	  "name": "player",
+	  "dialogue": [
+        "多謝掌櫃指點。"
+	  ]
+	},
+	{
+	  "name": "shopkeeper",
+	  "dialogue": [
+		"這回就當給舊客指個路。",
+        "店裡也有些西域來的貨物，一樣能換。"
+	  ]
+	},
+	{
+	  "name": "player",
+	  "dialogue": [
+        "三垢石？掌櫃收這石頭做甚麼？"
+	  ]
+	},
+	{
+	  "name": "shopkeeper",
+	  "dialogue": [
+		"人的貪念、憎怨與愚痴，都能滋養這石頭。靠得太近，心神也容易受它擾動。",
+		"我有門路請人淨化，再轉售給西域商人。",
+        "古穴裡也有這種石頭。若覺得心神不寧，便先離遠些。"
+	  ]
+	},
+	{
+	  "name": "player",
+	  "dialogue": [
+        "好，我去看看。"
+	  ]
+	}
   ]
 }

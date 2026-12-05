@@ -63,7 +63,7 @@ func build_test_controls() -> void:
 	test_controls.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	test_controls.offset_left = 20
 	test_controls.offset_right = 158
-	test_controls.offset_top = -174
+	test_controls.offset_top = -214
 	test_controls.offset_bottom = -18
 
 	var jump_dialog := AcceptDialog.new()
@@ -112,6 +112,18 @@ func build_test_controls() -> void:
 		var labels := ["原景", "日景", "夜景"]
 		lighting_button.text = "日夜預覽 · " + labels[GameState.lighting_preview]
 	)
+	var age_stage_select := OptionButton.new()
+	age_stage_select.custom_minimum_size.y = 36
+	age_stage_select.tooltip_text = "測試用：切換客棧地圖目的地及狀態列。用地圖前往對應版本嘅客棧。"
+	age_stage_select.add_item("年齡階段 · 跟劇情")
+	age_stage_select.add_item("階段 0 · 幼年")
+	age_stage_select.add_item("階段 1 · 成年")
+	age_stage_select.item_selected.connect(func(index: int): GameState.set_age_stage_override(index - 1))
+	test_controls.add_child(age_stage_select)
+	GameState.stats_changed.connect(func():
+		age_stage_select.set_item_text(0, "跟劇情 · %s" % ("成年" if GameState.age_stage() == 1 else "幼年") if GameState.age_stage_override < 0 else "年齡階段 · 跟劇情")
+		age_stage_select.select(GameState.age_stage_override + 1)
+	)
 
 func add_test_button(label: String) -> Button:
 	var button := Button.new()
@@ -121,7 +133,7 @@ func add_test_button(label: String) -> Button:
 	return button
 
 func _process(_delta: float) -> void:
-	var show_adult_hud := GameState.has_completed_story_event(DataLoader.stage_for_location("home"), 2, 4) or GameState.progress_for_location("frontier") > 0
+	var show_adult_hud := GameState.age_stage() == 1
 	$Margin.visible = show_adult_hud
 	$Keys.visible = show_adult_hud
 	avatar_button.visible = show_adult_hud
@@ -144,8 +156,16 @@ func _process(_delta: float) -> void:
 			interact_label.text = "Locked"
 		elif door.opens_world_map:
 			interact_label.text = "Open Map"
-	elif target is StoryInteraction and target.event_number == 1 and DataLoader.location_for_stage(GameState.current_stage) == "frontier":
-		interact_label.text = "用風移開"
+		elif DataLoader.location_for_stage(GameState.current_stage) == "inn2" and door.target_floor == 12:
+			interact_label.text = "前往沙漠"
+		elif DataLoader.location_for_stage(GameState.current_stage) == "inn2" and door.target_floor == 11:
+			interact_label.text = "進入客棧"
+	elif target is StoryInteraction and target.event_number == 2 and DataLoader.location_for_stage(GameState.current_stage) == "inn2" and GameState.current_floor == 12:
+		interact_label.text = "與老人交談"
+	elif target is StoryInteraction and target.event_number == 1 and DataLoader.location_for_stage(GameState.current_stage) == "inn2" and GameState.current_floor == 11:
+		interact_label.text = "與掌櫃交談"
+	elif target is StoryInteraction and target.event_number == 4 and DataLoader.location_for_stage(GameState.current_stage) == "inn" and GameState.current_floor == 1:
+		interact_label.text = "查看路牌"
 	elif target != null and target.is_in_group("gate_reset"):
 		interact_label.text = "重置本層機關"
 	elif target is CastleLevelExit and target.target_floor >= 0:

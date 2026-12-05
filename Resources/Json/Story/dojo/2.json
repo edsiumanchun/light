@@ -1,143 +1,142 @@
 {
   "storyArray": [
-    {
-      "name": "teacher",
-      "leftPrefab": "playerkid",
-      "rightPrefab": "teacher",
-      "dialogue": [
+	{
+	  "name": "teacher",
+	  "leftPrefab": "playerkid",
+	  "rightPrefab": "teacher",
+	  "dialogue": [
         "出來了？這回覺得如何？"
-      ]
-    },
-    {
-      "name": "player",
-      "dialogue": [
+	  ]
+	},
+	{
+	  "name": "player",
+	  "dialogue": [
         "老師的機關真的佈置得很有心思。"
-      ]
-    },
-    {
-      "name": "teacher",
-      "rightPrefab": "teacher",
-      "dialogue": [
+	  ]
+	},
+	{
+	  "name": "teacher",
+	  "rightPrefab": "teacher",
+	  "dialogue": [
         "你喜歡就好。"
-      ]
-    },
-    {
-      "name": "event",
-      "dialogue": [
+	  ]
+	},
+	{
+	  "name": "event",
+	  "dialogue": [
         "grandpacome"
-      ]
-    },
-    {
-      "name": "player",
-      "dialogue": [
-        "老爺爺，是您！",
-        "爹常說，前些年他傷了腿，家裡最難的時候，",
-        "多虧您送來傷藥。"
-      ]
-    },
-    {
-      "name": "grandpa",
-      "rightPrefab": "grandpa",
-      "dialogue": [
-        "誰家沒有難處，能幫上一點便好。",
-        "你爹的腿，如今可好些了？"
-      ]
-    },
-    {
-      "name": "player",
-      "dialogue": [
-        "走路還慢些，勞累時也會酸疼。"
-      ]
-    },
-    {
-      "name": "grandpa",
-      "rightPrefab": "grandpa",
-      "dialogue": [
-        "那便多歇著，慢慢養。今日來，是想請老師幫個忙。",
-        "孫女剛出世，還未取名，可否請老師賜個名字？"
-      ]
-    },
-    {
-      "name": "teacher",
-      "rightPrefab": "teacher",
-      "dialogue": [
-        "讓我想想……",
+	  ]
+	},
+	{
+	  "name": "player",
+	  "dialogue": [
+		"老爺爺，是您！",
+        "真的很感謝您上次把傷藥送來，爹的腿痛才舒緩了一些。"
+	  ]
+	},
+	{
+	  "name": "grandpa",
+	  "rightPrefab": "grandpa",
+	  "dialogue": [
+		"那便好了，慢慢把傷養好才不會變成舊患。"
+	  ]
+	},
+	{
+	  "name": "teacher",
+	  "rightPrefab": "teacher",
+	  "dialogue": [
+		"老先生，這麼可愛的孩子，是您的孫女嗎？"
+	  ]
+	},
+	{
+	  "name": "grandpa",
+	  "rightPrefab": "grandpa",
+	  "dialogue": [
+		"對啊，等她長大些，還望老師多加教導。",
+        "只是我的孫女還未取名，可否請老師賜個名字？"
+	  ]
+	},
+	{
+	  "name": "teacher",
+	  "rightPrefab": "teacher",
+	  "dialogue": [
+		"讓我想想……",
         "靈藏，你心思細膩，可有喜歡的名字？"
-      ]
-    },
-    {
-      "name": "player",
-      "dialogue": [
+	  ]
+	},
+	{
+	  "name": "player",
+	  "dialogue": [
         "叫「小雁」，好嗎？"
-      ]
-    },
-    {
-      "name": "teacher",
-      "rightPrefab": "teacher",
-      "dialogue": [
+	  ]
+	},
+	{
+	  "name": "teacher",
+	  "rightPrefab": "teacher",
+	  "dialogue": [
         "是昨天故事裡，救了迷途旅人的靈雁嗎？"
-      ]
-    },
-    {
-      "name": "player",
-      "dialogue": [
+	  ]
+	},
+	{
+	  "name": "player",
+	  "dialogue": [
         "嗯，那隻雁的故事，我一直放在心裡。"
-      ]
-    },
-    {
-      "name": "grandpa",
-      "rightPrefab": "grandpa",
-      "dialogue": [
+	  ]
+	},
+	{
+	  "name": "grandpa",
+	  "rightPrefab": "grandpa",
+	  "dialogue": [
         "那就叫小雁吧。只盼她平安長大，像雁兒一樣自在飛翔。"
-      ]
-    },
-    {
-      "name": "player",
-      "dialogue": [
+	  ]
+	},
+	{
+	  "name": "player",
+	  "dialogue": [
         "等她大些，我帶她去看天上的雁。"
-      ]
-    },
-    {
-      "name": "baby",
-      "rightPrefab": "baby",
-      "dialogue": [
+	  ]
+	},
+	{
+	  "name": "baby",
+	  "rightPrefab": "baby",
+	  "dialogue": [
         "呀……呀！"
-      ]
-    },
-    {
-      "name": "grandpa",
-      "rightPrefab": "grandpa",
-      "dialogue": [
+	  ]
+	},
+	{
+	  "name": "grandpa",
+	  "rightPrefab": "grandpa",
+	  "dialogue": [
         "呵呵，這孩子倒是高興。"
-      ]
-    },
-    {
-      "name": "teachernpc",
-      "rightPrefab": "teachernpc",
-      "dialogue": [
-        "老師，往玉門客棧那一帶剛過了沙塵暴。",
+	  ]
+	},
+	{
+	  "name": "teachernpc",
+	  "rightPrefab": "teachernpc",
+	  "dialogue": [
+		"老師，往玉門客棧那一帶剛過了沙塵暴。",
         "有幾個旅人還沒回來，客棧的人也找不著。"
-      ]
-    },
-    {
-      "name": "teacher",
-      "rightPrefab": "teacher",
-      "dialogue": [
+	  ]
+	},
+	{
+	  "name": "teacher",
+	  "rightPrefab": "teacher",
+	  "dialogue": [
         "我去看看。靈藏，你跟我來幫忙吧。"
-      ]
-    },
-    {
-      "name": "player",
-      "dialogue": [
+	  ]
+	},
+	{
+	  "name": "player",
+	  "dialogue": [
         "好的，老師。"
-      ]
-    },
-    {
-      "name": "event",
-      "dialogue": [
-        "unlockinn",
+	  ]
+	},
+	{
+	  "name": "event",
+	  "dialogue": [
+		"unlockinn",
         "gotoinn"
-      ]
-    }
+	  ]
+	}
   ]
 }

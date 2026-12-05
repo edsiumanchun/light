@@ -25,6 +25,7 @@ var pending_destination := -1
 var pending_destination_floor := DataLoader.ENTRY_FLOOR
 var pending_story_event := 0
 var starting_initial_story := false
+var dialogue_actor: StoryInteraction
 signal story_selected
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -37,19 +38,19 @@ func _unhandled_input(event: InputEvent) -> void:
 		next_line()
 		get_viewport().set_input_as_handled()
 
-func start_story(suffix := "", story_index := 0) -> void:
-	start_story_at_floor(GameState.current_floor, suffix, story_index)
+func start_story(suffix := "", story_index := 0, actor: StoryInteraction = null) -> void:
+	_start_story(str(GameState.current_floor) + suffix, 0, story_index, actor)
 
 func start_story_at_floor(story_floor: int, suffix := "", story_index := 0) -> void:
 	_start_story(str(story_floor) + suffix, 0, story_index)
 
-func start_event(event_number: int) -> bool:
-	if event_number > 0 and GameState.has_completed_location_story(GameState.current_stage, event_number):
+func start_event(event_number: int, actor: StoryInteraction = null, allow_replay := false) -> bool:
+	if not allow_replay and event_number > 0 and GameState.has_completed_location_story(GameState.current_stage, event_number):
 		return false
 	var story_id := str(event_number)
 	if event_number < 0 and not FileAccess.file_exists(DataLoader.story_path(GameState.current_stage, story_id)):
 		story_id = str(absi(event_number))
-	return _start_story(story_id, event_number, 0)
+	return _start_story(story_id, event_number, 0, actor)
 
 func start_initial_story(event_number: int) -> bool:
 	if event_number <= 0 or GameState.has_completed_location_story(GameState.current_stage, event_number):
@@ -63,7 +64,7 @@ func start_initial_story(event_number: int) -> bool:
 		starting_initial_story = false
 	return started
 
-func _start_story(story_id: String, event_number: int, story_index: int) -> bool:
+func _start_story(story_id: String, event_number: int, story_index: int, actor: StoryInteraction = null) -> bool:
 	if active:
 		return false
 	var path := DataLoader.story_path(GameState.current_stage, story_id)
@@ -121,7 +122,7 @@ func _start_story(story_id: String, event_number: int, story_index: int) -> bool
 					lines.append({"cue": "timefly"})
 				elif command in ["playerattack", "holylight"]:
 					lines.append({"cue": command})
-				elif use_room_cues and dialogue in ["teacherleave", "teacherback", "playersleep", "fatherarrive", "playerwake", "moverock", "grandpacome"]:
+				elif use_room_cues and dialogue in ["teacherleave", "teacherback", "playersleep", "fatherarrive", "playerwake", "moverock", "grandpacome", "desertdemonshow", "desertdemonleave"]:
 					lines.append({"cue": str(dialogue)})
 			elif index >= story_index:
 				lines.append({
@@ -133,6 +134,7 @@ func _start_story(story_id: String, event_number: int, story_index: int) -> bool
 	if lines.is_empty():
 		return false
 	current_event_number = event_number
+	dialogue_actor = actor
 	current_story_id = story_id
 	story_stage = GameState.current_stage
 	source_floor = GameState.current_floor

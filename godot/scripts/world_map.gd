@@ -199,11 +199,18 @@ func add_travel_button(entry: Dictionary, bounds: Rect2) -> void:
 	button.pressed.connect(func(): travel_to(entry))
 
 func travel_to(entry: Dictionary) -> void:
+	entry = current_destination(entry)
 	var floor := int(entry.floor)
 	if not can_travel(entry):
 		return
 	close_map()
 	GameState.travel_to(DataLoader.stage_for_location(str(entry.location)), floor, 4, -1, int(entry.get("arrivalFrom", -1)))
+
+func current_destination(entry: Dictionary) -> Dictionary:
+	var later: Dictionary = entry.get("laterDestination", {})
+	if not later.is_empty() and GameState.age_stage() == 1:
+		return entry.merged(later, true)
+	return entry
 
 func can_travel(entry: Dictionary) -> bool:
 	var location := str(entry.get("location", ""))
@@ -212,7 +219,8 @@ func can_travel(entry: Dictionary) -> bool:
 	var discovery := str(entry.get("discovery", ""))
 	if not discovery.is_empty() and not GameState.unlock_all_for_testing and not GameState.applied_location_unlocks.has(discovery):
 		return false
-	return stage >= 0 and GameState.progress_for_location(location) >= 1 and (
+	var preview_inn := GameState.age_stage_override >= 0 and location in ["inn", "inn2"]
+	return stage >= 0 and (preview_inn or GameState.progress_for_location(location) >= 1) and (
 		stage != GameState.current_stage or floor != GameState.current_floor
 	) and FileAccess.file_exists(DataLoader.floor_path(stage, floor))
 
@@ -221,7 +229,7 @@ func open_map() -> void:
 		return
 	var location := location_name_for(GameState.current_stage, GameState.current_floor)
 	for button: Button in travel_buttons:
-		var entry: Dictionary = travel_buttons[button]
+		var entry := current_destination(travel_buttons[button])
 		button.disabled = not can_travel(entry)
 	selected_location.text = "所在：%s    ｜    金框地點可前往" % ("旅途中" if location.is_empty() else location)
 	get_tree().paused = true
@@ -229,7 +237,7 @@ func open_map() -> void:
 
 func location_name_for(stage: int, floor: int) -> String:
 	for entry: Dictionary in locations + [west_destination] + grotto_destinations:
-		if str(entry.get("location", "")) == DataLoader.location_for_stage(stage):
+		if str(current_destination(entry).get("location", "")) == DataLoader.location_for_stage(stage):
 			return str(entry.get("currentLabel", entry.name))
 	return ""
 

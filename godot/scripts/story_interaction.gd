@@ -6,6 +6,8 @@ extends StaticBody2D
 var require_proximity := false
 var event_number := 0
 var interaction_enabled := true
+var dialogue_actor: StoryInteraction
+var allow_story_replay := false
 const WALK_SPEED := 150.0
 const WALK_ANIMATION := "mixamo_com"
 const INTERACTION_LAYER := 4
@@ -78,9 +80,9 @@ func interact(player: CastlePlayer) -> void:
 	if require_proximity and (player == null or not player.interaction_targets.has(self)):
 		return
 	if event_number != 0:
-		StoryManager.start_event(event_number)
+		StoryManager.start_event(event_number, dialogue_actor, allow_story_replay)
 	else:
-		StoryManager.start_story(suffix, story_index)
+		StoryManager.start_story(suffix, story_index, self if is_instance_valid(model) else null)
 
 func _input_event(_viewport: Node, event: InputEvent, _shape_index: int) -> void:
 	var clicked: bool = false

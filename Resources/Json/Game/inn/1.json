@@ -1,105 +1,106 @@
 {
   "layout": {
-    "initStory": 1,
-    "teacherExitDoorFloor": 1,
-    "teacherLeavesAfterStory": 1,
-    "disableNpcInteraction": true,
-    "dayNightBase": "night",
-    "dayNightFacade": "Inn/CrescentMoonInnNight",
-    "columns": 10,
-    "rows": 5,
-    "cellWidth": 131,
-    "cellHeight": 170,
-    "backgroundMode": "image",
-    "hidePlates": true,
-    "backgroundFocusY": 0.4,
-    "backgroundCropTop": 0.12,
-    "doorDestinations": {
-      "1": {
-        "floor": -1,
-        "openMap": true,
-        "decoration": "Frontier/RouteSign"
-      },
-      "2": {
-        "floor": 2,
-        "decoration": "Frontier/CrescentMoonInnDoor",
-        "artZ": 0,
-        "fitUnderPlate": false
-      },
-      "3": {
-        "floor": 2,
-        "location": "frontier",
-        "decoration": "Frontier/DangerSign"
-      }
-    },
-    "decorationGroundOffsets": {
-      "Inn/CrescentMoonInnNight": 10
-    },
-    "assetScales": {
-      "Decorations/Inn/CrescentMoonInnNight": 0.62,
-      "Decorations/Frontier/CrescentMoonInnDoor": 0.35
-    }
+	"initStory": 1,
+	"teacherExitDoorFloor": 1,
+	"teacherLeavesAfterStory": 1,
+	"disableNpcInteraction": true,
+	"dayNightBase": "night",
+	"dayNightFacade": "Inn/CrescentMoonInnNight",
+	"columns": 12,
+	"rows": 5,
+	"cellWidth": 131,
+	"cellHeight": 170,
+	"backgroundMode": "image",
+	"hidePlates": true,
+	"backgroundFocusY": 0.4,
+	"backgroundCropTop": 0.12,
+	"eventProgress": { "4": 1 },
+	"doorDestinations": {
+	  "1": {
+		"floor": -1,
+		"openMap": true,
+		"decoration": "Frontier/RouteSign"
+	  },
+	  "2": {
+		"floor": 2,
+		"decoration": "Frontier/CrescentMoonInnDoor",
+		"artZ": 0,
+		"fitUnderPlate": false
+	  }
+	},
+	"decorationGroundOffsets": {
+	  "Inn/CrescentMoonInnNight": 10
+	},
+	"assetScales": {
+	  "Decorations/Inn/CrescentMoonInnNight": 0.62,
+	  "Decorations/Frontier/CrescentMoonInnDoor": [0.35, 0.365]
+	}
   },
   "camera": {
-    "visibleRows": 4,
-    "followPlayerY": true,
-    "verticalDeadZone": 55
+	"visibleRows": 4,
+	"followPlayerX": true,
+	"followPlayerY": true,
+	"verticalDeadZone": 55
   },
   "assets0": [
-    {
-      "name": "Decoration",
-      "grid": [
-        [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 8, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
-      ]
-    },
-    {
-      "name": "Background",
-      "gridArray0": [5]
-    },
-    {
-      "name": "PlateH",
-      "grid": [
-        [4, 4, 4, 4, 4, 4, 4, 4, 4, 4],
-        [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-        [1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
-        [1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
-      ]
-    },
-    {
-      "name": "PlateV",
-      "grid": [
-        [6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6],
-        [6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6],
-        [6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6],
-        [6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6],
-        [6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6]
-      ]
-    },
-    {
-      "name": "Object",
-      "grid": [
-        [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-        [0, 1, 3, 0, 0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
-      ]
-    },
-    {
-      "name": "Door",
-      "grid": [
-        [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-        [1, 0, 0, 0, 0, 2, 0, 0, 0, 3],
-        [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
-      ]
-    }
+	{
+	  "name": "Decoration",
+	  "grid": [
+		[0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+		[0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+		[0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+		[0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 16, 0],
+		[0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+	  ]
+	},
+	{
+	  "name": "Background",
+	  "gridArray0": [5]
+	},
+	{
+	  "name": "PlateH",
+	  "grid": [
+		[4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4],
+		[0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+		[0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+		[0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+		[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+		[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+	  ]
+	},
+	{
+	  "name": "PlateV",
+	  "grid": [
+		[6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6],
+		[6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6],
+		[6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6],
+		[6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6],
+		[6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6]
+	  ]
+	},
+	{
+	  "name": "Object",
+	  "grid": [
+		[0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+		[0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+		[0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+		[0, 1, 3, 0, 0, 0, 0, 0, 0, 0],
+		[0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+	  ]
+	},
+	{
+	  "name": "Event",
+	  "grid": [[], [], [], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0]]
+	},
+	{
+	  "name": "Door",
+	  "grid": [
+		[0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+		[0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+		[0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+		[1, 0, 0, 0, 0, 2],
+		[0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+	  ]
+	}
   ]
 }

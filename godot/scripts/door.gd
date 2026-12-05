@@ -4,6 +4,7 @@ extends Area2D
 @export var target_floor := -1
 var target_stage := -1
 var required_event := 0
+var required_event_even_in_test := false
 var unlock_event := 0
 var required_location_progress := 0
 var source_stage := -1
@@ -21,6 +22,8 @@ func setup(destination_floor: int) -> void:
 	add_to_group("interactable")
 
 func is_locked() -> bool:
+	if required_event_even_in_test and required_event != 0 and not GameState.has_completed_story_event(source_stage, source_floor, required_event):
+		return true
 	if GameState.unlock_all_for_testing:
 		return false
 	if GameState.progress_for_location(DataLoader.location_for_stage(source_stage)) < required_location_progress:
