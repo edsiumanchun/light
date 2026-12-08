@@ -1,5 +1,6 @@
 {
   "layout": {
+    "suppressMusic": true,
     "columns": 7,
     "rows": 3,
     "cellWidth": 131,

@@ -144,7 +144,7 @@ func _process(_delta: float) -> void:
 	test_controls.visible = not StoryManager.active and not world_map.visible
 	map_button.visible = not StoryManager.active
 	if StoryManager.active:
-		interact_button.visible = StoryManager.dialogue_visible
+		interact_button.visible = StoryManager.dialogue_visible and not StoryManager.timed_line
 		return
 	var player := get_tree().get_first_node_in_group("player") as CastlePlayer
 	var target := player.nearest_interaction() if player != null else null
@@ -154,6 +154,8 @@ func _process(_delta: float) -> void:
 	if door != null:
 		if door.is_locked():
 			interact_label.text = "Locked"
+		elif door.has_meta("interaction_label"):
+			interact_label.text = str(door.get_meta("interaction_label"))
 		elif door.opens_world_map:
 			interact_label.text = "Open Map"
 		elif DataLoader.location_for_stage(GameState.current_stage) == "inn2" and door.target_floor == 12:

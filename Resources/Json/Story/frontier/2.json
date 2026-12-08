@@ -27,22 +27,31 @@
 	{
 	  "name": "player",
 	  "leftPrefab": "player",
+	  "sound": "rock.ogg",
+	  "subtitleY": 0.80,
+	  "autoAdvanceSeconds": 2.4,
 	  "dialogue": [
-        "退後些！"
+        "退後點！"
 	  ]
 	},
 	{
 	  "name": "event",
 	  "dialogue": [
-		"holylight",
-		"desertdemonleave",
-        "zoomit"
+			"desertholylight",
+      "zoomit"
 	  ]
 	},
 	{
 	  "name": "sage",
 	  "dialogue": [
-        "這是……哈嘎魯那聖光？竟能將那妖魔送走。"
+			"這是……失傳已久的「哈嘎魯那聖光」？",
+      "年紀輕輕，竟能使出這般本事。"
+	  ]
+	},
+	{
+	  "name": "player",
+	  "dialogue": [
+        "言重了。我也不過是一介凡夫。"
 	  ]
 	}
   ]

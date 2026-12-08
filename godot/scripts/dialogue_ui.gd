@@ -58,8 +58,13 @@ func _ready() -> void:
 	visible = false
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
-func show_line(name: String, text: String, left_name: String, right_name: String) -> void:
+func show_line(name: String, text: String, left_name: String, right_name: String, subtitle_y: float) -> void:
 	visible = true
+	if compact_dialogue:
+		panel.anchor_top = subtitle_y
+		panel.anchor_bottom = subtitle_y
+		panel.offset_top = -panel.size.y * 0.5
+		panel.offset_bottom = panel.size.y * 0.5
 	dialogue.text = text
 	var active_key := _portrait_key(name)
 	speaker.text = SPEAKER_DISPLAY_NAMES.get(active_key, name)

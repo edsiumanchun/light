@@ -4,6 +4,11 @@
     "teacherStartsAtExit": true,
     "disableNpcInteraction": true,
     "dayNightBase": "night",
+    "dayNightDefault": "night",
+    "dayNightWindowBase": "day",
+    "ambience": "InnWind",
+    "suppressMusic": true,
+    "ambienceDb": -11,
     "columns": 8,
     "rows": 1,
     "verticalAlign": "bottom",
@@ -21,11 +26,12 @@
       "mountains": "Inn/NightDesert",
       "mountainRegion": [0, 0, 1, 0.64],
       "windowFrame": "Home/WinterWindowFrame",
-      "windowScenery": "Inn/NightDesert",
-      "windowRegion": [0.15, 0.19, 0.7, 0.53]
+      "windowScenery": "Inn/CourtyardHall",
+      "windowRegion": [0.14, 0.22, 0.72, 0.65]
     },
     "plateFinish": "timber",
     "doorDecoration": "Frontier/CrescentMoonInnDoor",
+    "doorDestinations": { "1": { "offsetX": 65.5 } },
     "assetScales": {
       "Decorations/Home/WinterWindowFrame": 0.27,
       "Decorations/Frontier/CrescentMoonInnDoor": [0.35, 0.365],
@@ -78,7 +84,7 @@
     {
       "name": "Door",
       "grid": [
-        [0, 1, 0, 0, 0, 0, 0, 0]
+        [0, 0, 0, 1, 0, 0, 0, 0]
       ]
     },
     {

@@ -16,6 +16,7 @@ const FALLBACK_GRID_ROWS := 5
 const FALLBACK_VIEW_SIZE := Vector2(1200, 675)
 const GRID_ASSET_SCALE := 0.45
 const TIMBER_DEPTH := Vector2(11, -16)
+const STONE_DEPTH := Vector2(11, -13)
 const METAL_GATE_COLORS := {
 	"GateCopper": Color("#d87b58"),
 	"GateSilver": Color("#d9e6f1"),
@@ -43,6 +44,10 @@ var camera_follow_player_y := false
 var camera_horizontal_dead_zone := 55.0
 var camera_vertical_dead_zone := 55.0
 var background_mode := "auto"
+var repeat_wall_texture := ""
+var repeat_wall_tile_width := 0.0
+var repeat_wall_tint := Color.WHITE
+var stone_plate_texture := ""
 var quiet_plaster := false
 var timber_finish := false
 var hide_plates := false
@@ -52,6 +57,7 @@ var background_lanterns: Array = []
 var decoration_ground_offsets: Dictionary = {}
 var interaction_texture_bounds: Dictionary = {}
 var door_decoration := "Door"
+var door_lintel: Array = []
 var gate_decoration := ""
 var horizontal_gate_decoration := ""
 var switch_gate_decoration := ""
@@ -93,7 +99,7 @@ var event_progress_requirements: Dictionary = {}
 var once_events: Array = []
 var repeat_events: Array = []
 var rescue_rock: Node2D
-var desert_demon: Sprite2D
+var desert_demon: StoryInteraction
 var rescue_rock_offset := Vector2.ZERO
 const RESCUE_ROCK_ID := "rescue_rock"
 var object_id_prefix := ""
@@ -109,12 +115,15 @@ var daylight_facade := ""
 var daylight_material := ShaderMaterial.new()
 var daylight_background_base := ""
 var daylight_background_material := ShaderMaterial.new()
+var daylight_window_base := ""
+var daylight_window_material := ShaderMaterial.new()
 var daylight_room := false
 var daylight_room_material := ShaderMaterial.new()
 
 func _ready() -> void:
 	daylight_material.shader = preload("res://godot/shaders/day_night_preview.gdshader")
 	daylight_background_material.shader = daylight_material.shader
+	daylight_window_material.shader = daylight_material.shader
 	daylight_room_material.shader = daylight_material.shader
 	GameState.day_night_preview_changed.connect(update_daylight_preview)
 
@@ -127,6 +136,7 @@ func update_daylight_preview() -> void:
 	daylight_material.set_shader_parameter("grade", daylight_grade(lighting, daylight_base))
 	var background_grade := daylight_grade(lighting, daylight_background_base)
 	daylight_background_material.set_shader_parameter("grade", 5 if background_grade == 4 else background_grade)
+	daylight_window_material.set_shader_parameter("grade", daylight_grade(lighting, daylight_window_base))
 	daylight_room_material.set_shader_parameter("grade", 6 if lighting == GameState.LightingPreview.DAY else 0)
 
 func daylight_grade(lighting: int, source_base: String) -> int:
@@ -156,8 +166,11 @@ func build(stage: int, floor: int) -> CastlePlayer:
 	index_enemy_data(DataLoader.enemy_data(stage))
 	var floor_definition := DataLoader.floor_data(stage, floor)
 	var layout: Dictionary = floor_definition.get("layout", {})
+	MusicManager.set_ambience(str(layout.get("ambience", "")), float(layout.get("ambienceDb", -10.0)))
+	MusicManager.set_scene_music_suppressed(bool(layout.get("suppressMusic", false)))
 	daylight_base = str(layout.get("dayNightBase", ""))
 	daylight_background_base = str(layout.get("dayNightBackgroundBase", ""))
+	daylight_window_base = str(layout.get("dayNightWindowBase", ""))
 	daylight_room = bool(layout.get("dayNightRoom", false))
 	daylight_default = str(layout.get("dayNightDefault", ""))
 	daylight_palette = str(layout.get("dayNightPalette", ""))
@@ -245,6 +258,10 @@ func configure_grid(floor_definition: Dictionary, layout: Dictionary, camera_con
 	camera_horizontal_dead_zone = maxf(float(camera_config.get("horizontalDeadZone", 55.0)), 0.0)
 	camera_vertical_dead_zone = maxf(float(camera_config.get("verticalDeadZone", 55.0)), 0.0)
 	background_mode = str(layout.get("backgroundMode", "auto")).to_lower()
+	repeat_wall_texture = str(layout.get("repeatWallTexture", ""))
+	repeat_wall_tile_width = float(layout.get("repeatWallTileWidth", 260.0))
+	repeat_wall_tint = Color.from_string(str(layout.get("repeatWallTint", "")), Color.WHITE)
+	stone_plate_texture = str(layout.get("stonePlateTexture", ""))
 	quiet_plaster = background_mode == "quiet_plaster"
 	timber_finish = str(layout.get("plateFinish", "")) == "timber"
 	teacher_exit_floor = int(layout.get("teacherExitDoorFloor", -1))
@@ -276,6 +293,7 @@ func configure_grid(floor_definition: Dictionary, layout: Dictionary, camera_con
 	asset_scales = layout.get("assetScales", {})
 	decoration_ground_offsets = layout.get("decorationGroundOffsets", {})
 	door_decoration = str(layout.get("doorDecoration", "Door"))
+	door_lintel = layout.get("doorLintel", [])
 	gate_decoration = str(layout.get("gateDecoration", ""))
 	horizontal_gate_decoration = str(layout.get("horizontalGateDecoration", ""))
 	switch_gate_decoration = str(layout.get("switchGateDecoration", ""))
@@ -501,6 +519,8 @@ func roof_texture_region(texture: Texture2D, region: Array) -> Rect2:
 	return Rect2(Vector2(float(region[0]), float(region[1])) * size, Vector2(float(region[2]), float(region[3])) * size)
 
 func build_group_background(assets: Array, group_index: int) -> void:
+	if not repeat_wall_texture.is_empty() and build_repeating_wall(group_index):
+		return
 	if background_mode in ["plain_panels", "cellar"] or quiet_plaster:
 		build_plain_panel_background(group_index)
 		return
@@ -618,6 +638,25 @@ func build_plain_panel_background(group_index: int) -> void:
 	background.material = material
 	add_child(background)
 
+func build_repeating_wall(group_index: int) -> bool:
+	var texture := DataLoader.texture("Walls", repeat_wall_texture)
+	if texture == null:
+		return false
+	var tile_scale := maxf(1.0, repeat_wall_tile_width) / texture.get_width()
+	var wall := Sprite2D.new()
+	wall.name = "RepeatingWall%d" % group_index
+	wall.texture = texture
+	wall.self_modulate = repeat_wall_tint
+	wall.texture_repeat = CanvasItem.TEXTURE_REPEAT_MIRROR
+	wall.region_enabled = true
+	wall.region_rect = Rect2(Vector2.ZERO, Vector2(group_width, content_height) / tile_scale)
+	wall.centered = false
+	wall.scale = Vector2.ONE * tile_scale
+	wall.position = Vector2(content_origin_x + group_index * group_width, content_origin_y)
+	wall.z_index = -100
+	add_child(wall)
+	return true
+
 func build_tiled_wall_background(wall_names: Array, group_index: int) -> void:
 	var wall_textures: Array[Texture2D] = []
 	for wall_name in wall_names:
@@ -656,6 +695,10 @@ func build_plate(position: Vector2, signed_value: int, vertical: bool, group_ind
 	if index < 0 or index >= names.size():
 		return
 	var asset_name := str(names[index])
+	var destination: Dictionary = plate_destinations.get(gate_id, {})
+	if not vertical and asset_name == "GoUp" and bool(destination.get("openPassage", false)):
+		build_upper_passage(position, int(destination.get("floor", -1)))
+		return
 	var has_gate := asset_name.begins_with("Gate")
 	if has_gate and GameState.unlock_all_for_testing:
 		return
@@ -666,7 +709,6 @@ func build_plate(position: Vector2, signed_value: int, vertical: bool, group_ind
 	body.position = position
 	body.collision_layer = 1
 	body.collision_mask = 2
-	var destination: Dictionary = plate_destinations.get(gate_id, {})
 	var horizontal_gate := not vertical and has_gate
 	var horizontal_hatch := horizontal_gate or (not vertical and asset_name.begins_with("GoDown") and not destination.is_empty())
 	var gate_width_scale: Dictionary = config.get("gateWidthScale", {})
@@ -758,6 +800,19 @@ func build_plate(position: Vector2, signed_value: int, vertical: bool, group_ind
 			content_origin_y + plate_size.y * 0.5,
 			content_origin_y + content_height - plate_size.y * 0.5
 		)
+	if asset_name == "City" and not stone_plate_texture.is_empty():
+		var stone := DataLoader.texture("PlateH", stone_plate_texture)
+		if stone != null:
+			sprite.texture = stone
+			sprite.rotation = PI * 0.5 if vertical else 0.0
+			# Extend only the masonry art through the row joints; keep its collision unchanged.
+			var visual_size := Vector2(plate_size.x, cell_size.y) if vertical else plate_size
+			var art_size := Vector2(visual_size.y, visual_size.x) if vertical else visual_size
+			sprite.scale = art_size / stone.get_size()
+			if vertical:
+				body.z_index = -2
+			if sprite.visible:
+				add_stone_plate_depth(body, visual_size, stone, vertical)
 	body.position = position
 	var shape := CollisionShape2D.new()
 	var rectangle := RectangleShape2D.new()
@@ -792,6 +847,42 @@ func build_plate(position: Vector2, signed_value: int, vertical: bool, group_ind
 	add_child(body)
 	if has_gate and not switch_bindings.is_empty():
 		(body as CastleGate).set_retracted(_gate_switches_satisfied(switch_bindings), false)
+
+func build_upper_passage(position: Vector2, destination: int) -> void:
+	var passage := Area2D.new()
+	passage.name = "UpperPassage"
+	passage.position = position
+	passage.collision_layer = 4
+	passage.collision_mask = 0
+	passage.set_script(DOOR_SCRIPT)
+	add_child(passage)
+	passage.setup(destination)
+	passage.set("target_stage", GameState.current_stage)
+	passage.set_meta("interaction_label", "返回山洞口")
+	var reach := Vector2(cell_size.x * 0.72, cell_size.y)
+	add_collision_at(passage, reach, Vector2(0, reach.y * 0.5))
+	if destination == GameState.previous_floor:
+		door_player_position = position + Vector2(0, cell_size.y * 0.76)
+		has_door_player_position = true
+
+func add_stone_plate_depth(parent: Node2D, size: Vector2, texture: Texture2D, vertical: bool) -> void:
+	var half := size * 0.5
+	var start := Vector2(half.x, -half.y) if vertical else -half
+	var end := half if vertical else Vector2(half.x, -half.y)
+	var depth := Polygon2D.new()
+	depth.name = "SandstoneDepth"
+	depth.z_index = -1
+	depth.polygon = PackedVector2Array([start, end, end + STONE_DEPTH, start + STONE_DEPTH])
+	depth.texture = texture
+	var tex_size := texture.get_size()
+	depth.uv = PackedVector2Array([
+		Vector2(0.0, tex_size.y * 0.42), Vector2(tex_size.x, tex_size.y * 0.42),
+		Vector2(tex_size.x, tex_size.y * 0.73), Vector2(0.0, tex_size.y * 0.73)
+	])
+	var front := Color("#735137") if vertical else Color("#f6d2a5")
+	var rear := Color("#422b20") if vertical else Color("#a48058")
+	depth.vertex_colors = PackedColorArray([front, front, rear, rear])
+	parent.add_child(depth)
 
 func add_timber_post_side(parent: Node2D, width: float, height: float, extension: float) -> void:
 	var top := Vector2(width * 0.5, -height * 0.5)
@@ -908,6 +999,12 @@ func build_door(position: Vector2, target_floor: int, ceiling_boundary_y: float)
 	door.collision_mask = 0
 	add_child(door)
 	var sprite := add_sprite(door, "Decorations", str(destination.get("decoration", door_decoration)))
+	if door_lintel.size() == 2:
+		var material := ShaderMaterial.new()
+		material.shader = preload("res://godot/shaders/door_lintel.gdshader")
+		material.set_shader_parameter("source_lintel", clampf(float(door_lintel[0]), 0.01, 0.99))
+		material.set_shader_parameter("display_lintel", clampf(float(door_lintel[1]), 0.01, 0.99))
+		sprite.material = material
 	if bool(destination.get("matchDaylight", false)):
 		preview_daylight_on(sprite)
 	sprite.flip_h = bool(destination.get("artFlipH", false))
@@ -921,6 +1018,11 @@ func build_door(position: Vector2, target_floor: int, ceiling_boundary_y: float)
 	seat_interactable_art(door, sprite, visible_rect, inset)
 	sprite.visible = bool(destination.get("showArt", true))
 	sprite.z_index = int(destination.get("artZ", -1))
+	if sprite.visible and bool(destination.get("blendIntoSand", false)):
+		var sand_material := ShaderMaterial.new()
+		sand_material.shader = preload("res://godot/shaders/sandstone_ground_blend.gdshader")
+		sprite.material = sand_material
+		add_sand_contact_shadow(door, visible_rect.size.x, inset, sprite.z_index - 1)
 	var notice_text := str(destination.get("notice", ""))
 	if not notice_text.is_empty():
 		var notice := Label.new()
@@ -967,6 +1069,23 @@ func build_door(position: Vector2, target_floor: int, ceiling_boundary_y: float)
 	):
 		door_player_position = position
 		has_door_player_position = true
+
+func add_sand_contact_shadow(parent: Node2D, width: float, inset: float, depth: int) -> void:
+	var falloff := Gradient.new()
+	falloff.colors = PackedColorArray([Color(0.24, 0.12, 0.06, 0.42), Color(0.24, 0.12, 0.06, 0.0)])
+	var texture := GradientTexture2D.new()
+	texture.width = 128
+	texture.height = 128
+	texture.gradient = falloff
+	texture.fill = GradientTexture2D.FILL_RADIAL
+	texture.fill_from = Vector2(0.5, 0.5)
+	texture.fill_to = Vector2(1.0, 0.5)
+	var shadow := Sprite2D.new()
+	shadow.texture = texture
+	shadow.position = Vector2(0, -inset)
+	shadow.scale = Vector2(width * 1.12, width * 0.11) / 128.0
+	shadow.z_index = depth
+	parent.add_child(shadow)
 
 func build_door_switch(position: Vector2, switch_number: int) -> void:
 	var id := "switch_%d" % switch_number
@@ -1230,21 +1349,30 @@ func play_room_story_cue(cue: String) -> void:
 	match cue:
 		"desertdemonshow":
 			if is_instance_valid(player) and not is_instance_valid(desert_demon):
-				desert_demon = add_sprite(self, "Enemies", "EnemyBone")
-				var bounds := sprite_visible_rect(desert_demon)
-				desert_demon.scale *= 126.0 / maxf(bounds.size.y, 1.0)
-				bounds = sprite_visible_rect(desert_demon)
-				desert_demon.position = player.position + Vector2(145.0, 0.0) - Vector2(bounds.get_center().x, bounds.end.y)
-				desert_demon.modulate.a = 0.0
-				player.facing = 1.0
+				desert_demon = STORY_SCRIPT.new() as StoryInteraction
+				desert_demon.name = "DesertDemon"
+				desert_demon.interaction_enabled = false
+				desert_demon.position = player.position + Vector2(-340.0, 0.0)
+				desert_demon.modulate = Color(0.43, 0.33, 0.50, 0.0)
+				add_character_visual(desert_demon)
+				add_child(desert_demon)
+				desert_demon.remove_from_group("interactable")
+				desert_demon.setup_pose(1.0)
+				desert_demon.set_walking(true)
+				player.facing = -1.0
 				action = create_tween()
-				action.tween_property(desert_demon, "modulate:a", 1.0, 0.45)
+				action.tween_property(desert_demon, "position:x", player.position.x - 145.0, 0.85).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+				action.parallel().tween_property(desert_demon, "modulate:a", 1.0, 0.30)
+				action.tween_callback(func(): desert_demon.set_walking(false))
 		"desertdemonleave":
 			if is_instance_valid(desert_demon):
 				action = create_tween().set_parallel()
 				action.tween_property(desert_demon, "modulate:a", 0.0, 0.5)
 				action.tween_property(desert_demon, "position", desert_demon.position + Vector2(90, -50), 0.5)
 				action.chain().tween_callback(desert_demon.queue_free)
+		"desertholylight":
+			if is_instance_valid(player):
+				await play_desert_showdown()
 		"grandpacome":
 			if not grandpa_entrance.is_empty():
 				var y := horizontal_plate_surface_y(content_origin_y + (float(grandpa_entrance.row) + 1.0) * cell_size.y)
@@ -1288,6 +1416,47 @@ func play_room_story_cue(cue: String) -> void:
 		await action.finished
 	StoryManager.finish_story_cue()
 
+func play_desert_showdown() -> void:
+	const SPELL_SCALE := 13.0 / preload("res://godot/scripts/spell_burst.gd").CINEMATIC_DURATION
+	var light_layer := CanvasLayer.new()
+	light_layer.layer = 2
+	add_child(light_layer)
+	var veil := ColorRect.new()
+	veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	veil.color = Color(0.11, 0.075, 0.04, 0.0)
+	light_layer.add_child(veil)
+	veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var atmosphere := create_tween()
+	atmosphere.tween_property(veil, "color:a", 0.29, 0.48)
+	await atmosphere.finished
+	if not is_instance_valid(player):
+		light_layer.queue_free()
+		return
+	var charge_target := desert_demon.position.x - player.position.x if is_instance_valid(desert_demon) else -145.0
+	player.facing = 1.0 if charge_target >= 0.0 else -1.0
+	var spell := player.cast_story_spell(true, absf(charge_target), true, SPELL_SCALE)
+	atmosphere = create_tween()
+	atmosphere.tween_property(veil, "color:a", 0.18, 1.14 * SPELL_SCALE)
+	atmosphere.tween_interval(0.76 * SPELL_SCALE)
+	atmosphere.tween_callback(func(): veil.color = Color(1.0, 0.84, 0.51, 0.26))
+	atmosphere.tween_property(veil, "color:a", 0.0, 1.35 * SPELL_SCALE)
+	atmosphere.tween_callback(light_layer.queue_free)
+	var impact := create_tween()
+	impact.tween_interval(1.9 * SPELL_SCALE)
+	if is_instance_valid(desert_demon):
+		impact.tween_property(desert_demon, "position:y", desert_demon.position.y - 145.0, 0.66 * SPELL_SCALE).set_trans(Tween.TRANS_CUBIC)
+		impact.parallel().tween_property(desert_demon, "modulate:a", 0.0, 0.66 * SPELL_SCALE)
+		impact.tween_callback(desert_demon.queue_free)
+	var view_camera := get_viewport().get_camera_2d()
+	if view_camera != null:
+		var original_offset := view_camera.offset
+		var tremor := create_tween()
+		tremor.tween_interval(1.9 * SPELL_SCALE)
+		for offset: Vector2 in [Vector2(5, -3), Vector2(-4, 2), Vector2(2, 1), Vector2.ZERO]:
+			tremor.tween_property(view_camera, "offset", original_offset + offset, 0.07)
+	await spell.finished
+	MusicManager.stop_story_sound()
+
 func build_rock_rescue(config: Dictionary) -> void:
 	var cell: Array = config.cell
 	var anchor := Vector2(
@@ -1325,7 +1494,10 @@ func build_backdrop(position: Vector2, signed_value: int) -> void:
 		if scenery != null:
 			var view := Sprite2D.new()
 			view.name = "WindowMountains"
-			preview_scenery_daylight_on(view)
+			if daylight_window_base.is_empty():
+				preview_scenery_daylight_on(view)
+			else:
+				view.material = daylight_window_material
 			view.texture = scenery
 			var pane_size := frame.texture.get_size() * frame.scale * Vector2(0.90, 0.81)
 			var source := roof_texture_region(scenery, roof_exterior.get("windowRegion", [0, 0, 1, 1]))

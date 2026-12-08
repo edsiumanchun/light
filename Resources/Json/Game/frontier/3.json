@@ -4,15 +4,20 @@
     "rows": 4,
     "cellWidth": 131,
     "cellHeight": 170,
-    "doorDestinations": {
-      "10": {
-        "floor": 12,
-        "decoration": "Frontier/TombEntrance"
-      }
+    "plateDestinations": {
+      "gateH_0_0_1": { "floor": 12, "openPassage": true }
     },
-    "backgroundMode": "cellar",
+    "backgroundMode": "image",
+    "backgroundFocusY": 0.10,
+    "repeatWallTexture": "BuriedPalaceWall",
+    "repeatWallTileWidth": 355,
+    "repeatWallTint": "#9c8b7d",
+    "stonePlateTexture": "BuriedPalaceFloor",
+    "doorDecoration": "Frontier/BuriedPalaceDoor",
+    "doorLintel": [0.30, 0.13],
+    "gateDecoration": "Frontier/BuriedPalaceLock",
     "assetScales": {
-      "Decorations/Frontier/TombEntrance": 0.4
+      "Decorations/Frontier/BuriedPalaceDoor": [0.10, 0.12]
     }
   },
   "camera": {
@@ -21,6 +26,7 @@
     "verticalDeadZone": 55
   },
   "assets0": [
+    { "name": "Background", "gridArray0": [1] },
     {
       "name": "PlateH",
       "grid": [
@@ -55,7 +61,7 @@
         [0, 0, 0, 0, 0, 0, 0],
         [0, 0, 0, 0, 0, 0, 0],
         [0, 0, 0, 0, 0, 0, 0],
-        [10, 0, 2, 0, 3, 4, 0]
+        [0, 0, 2, 0, 3, 4, 0]
       ]
     }
   ]

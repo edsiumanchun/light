@@ -2,6 +2,9 @@
   "layout": {
     "disableNpcInteraction": true,
     "dayNightBase": "night",
+    "ambience": "InnWind",
+    "suppressMusic": true,
+    "ambienceDb": -11,
     "dayNightDefault": "day",
     "dayNightBackgroundBase": "day",
     "dayNightRoom": true,

@@ -2,7 +2,7 @@ extends Node
 
 signal opening
 signal opened
-signal line_changed(speaker: String, text: String, left_portrait: String, right_portrait: String)
+signal line_changed(speaker: String, text: String, left_portrait: String, right_portrait: String, subtitle_y: float)
 signal story_cue(cue: String)
 signal compact_dialogue_changed(enabled: bool)
 signal time_skip_requested
@@ -17,6 +17,7 @@ var current_index := -1
 var active := false
 var waiting_for_cue := false
 var dialogue_visible := false
+var timed_line := false
 var current_event_number := 0
 var current_story_id := ""
 var story_stage := -1
@@ -122,7 +123,7 @@ func _start_story(story_id: String, event_number: int, story_index: int, actor: 
 					lines.append({"cue": "timefly"})
 				elif command in ["playerattack", "holylight"]:
 					lines.append({"cue": command})
-				elif use_room_cues and dialogue in ["teacherleave", "teacherback", "playersleep", "fatherarrive", "playerwake", "moverock", "grandpacome", "desertdemonshow", "desertdemonleave"]:
+				elif use_room_cues and command in ["teacherleave", "teacherback", "playersleep", "fatherarrive", "playerwake", "moverock", "grandpacome", "desertdemonshow", "desertdemonleave", "desertholylight"]:
 					lines.append({"cue": str(dialogue)})
 			elif index >= story_index:
 				lines.append({
@@ -130,6 +131,9 @@ func _start_story(story_id: String, event_number: int, story_index: int, actor: 
 					"text": str(dialogue),
 					"left_portrait": left_portrait,
 					"right_portrait": right_portrait,
+					"sound": str(story.get("sound", "")),
+					"subtitle_y": float(story.get("subtitleY", 0.5)),
+					"auto_advance": float(story.get("autoAdvanceSeconds", 0.0)),
 				})
 	if lines.is_empty():
 		return false
@@ -142,6 +146,7 @@ func _start_story(story_id: String, event_number: int, story_index: int, actor: 
 	pending_story_event = 0
 	active = true
 	dialogue_visible = false
+	timed_line = false
 	current_index = -1
 	story_selected.emit()
 	_advance_story()
@@ -155,7 +160,7 @@ func reveal_dialogue() -> void:
 	_emit_dialogue_line(lines[current_index])
 
 func next_line() -> void:
-	if not active or not dialogue_visible:
+	if not active or not dialogue_visible or timed_line:
 		return
 	_advance_story()
 
@@ -185,6 +190,7 @@ func _advance_story() -> void:
 		if starting_initial_story:
 			GameState.complete_location_story(story_stage, current_event_number)
 		starting_initial_story = false
+		MusicManager.stop_story_sound()
 		closed.emit()
 		completed.emit(story_stage, source_floor, current_event_number)
 		if pending_destination >= 0:
@@ -244,11 +250,24 @@ func run_current_cue() -> void:
 			story_cue.emit(cue)
 
 func _emit_dialogue_line(line: Dictionary) -> void:
+	var duration := float(line.auto_advance)
+	timed_line = duration > 0.0
+	if timed_line:
+		var index := current_index
+		get_tree().create_timer(duration, false).timeout.connect(func():
+			if active and timed_line and current_index == index:
+				timed_line = false
+				next_line()
+		)
+	var sound := str(line.sound)
+	if not sound.is_empty():
+		MusicManager.play_story_sound(sound)
 	line_changed.emit(
 		str(line.speaker),
 		str(line.text),
 		str(line.left_portrait),
 		str(line.right_portrait),
+		float(line.subtitle_y),
 	)
 
 func get_unlock_number(command: String, event_number: int) -> int:

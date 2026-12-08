@@ -51,14 +51,16 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	animate_model(delta, direction)
 
-func cast_story_spell(holy_light := false) -> Tween:
+func cast_story_spell(holy_light := false, reach := 58.0, cinematic := false, time_scale := 1.0) -> Tween:
 	var burst := SPELL_BURST.new()
 	burst.holy_light = holy_light
+	burst.cinematic = cinematic
+	burst.caster_feet = Vector2(-reach, 0.0)
 	burst.name = "SpellBurst"
-	burst.position = Vector2(58.0 * facing, 0.0 if holy_light else -68.0)
+	burst.position = Vector2(reach * facing, 0.0 if holy_light else -68.0)
 	burst.scale.x = facing
 	add_child(burst)
-	return burst.play()
+	return burst.play(time_scale)
 
 func walk_to_story_bed(destination: Vector2) -> Tween:
 	story_walking = true

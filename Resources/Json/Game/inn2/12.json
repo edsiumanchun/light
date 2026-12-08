@@ -2,6 +2,9 @@
   "layout": {
     "disableNpcInteraction": true,
     "dayNightBase": "day",
+    "suppressMusic": true,
+    "ambience": "InnWind",
+    "ambienceDb": -11,
     "dayNightPalette": "desert_morning",
     "columns": 10,
     "rows": 5,
@@ -19,6 +22,7 @@
       "3": {
         "floor": 3,
         "decoration": "Frontier/SandstoneCaveEntrance",
+        "blendIntoSand": true,
         "requiresEvent": 2,
         "requiresEventEvenInTest": true,
         "fitUnderPlate": false
