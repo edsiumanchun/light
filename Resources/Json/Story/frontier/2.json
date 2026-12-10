@@ -5,53 +5,112 @@
 	  "leftPrefab": "player",
 	  "rightPrefab": "sage",
 	  "dialogue": [
-        "咳咳……我多日沒吃東西了。可否討口飯吃？"
+        "有……有吃的嗎？"
+	  ]
+	},
+	{
+	  "name": "",
+	  "dialogue": [
+        "老人扶著石壁想站起來，才一使力，又坐了回去。"
 	  ]
 	},
 	{
 	  "name": "player",
 	  "dialogue": [
-        "老人家，我還有一塊餅。你拿去吧。"
+			"我身上只剩幾文錢。若不嫌少，請先收下。",
+      "到了客棧，再買個饅頭吃吧。"
+	  ]
+	},
+	{
+	  "name": "",
+	  "dialogue": [
+        "老人伸手接過銅錢。"
 	  ]
 	},
 	{
 	  "name": "sage",
 	  "dialogue": [
-        "多謝……萍水相逢，難得遇上好心人。"
+        "多謝……"
+	  ]
+	},
+	{
+	  "name": "player",
+	  "dialogue": [
+        "老人家，你原是來這一帶做甚麼的？"
+	  ]
+	},
+	{
+	  "name": "sage",
+	  "dialogue": [
+			"老朽原是隨商隊來送貨的，誰知半路遇上了沙塵暴。",
+        "我的貨、我的錢……都在這次沙塵暴中全數失去。"
+	  ]
+	},
+	{
+	  "name": "",
+	  "dialogue": [
+        "老人攥著銅錢，指節微微發白。石縫裡，一塊三垢石泛起暗光。"
+	  ]
+	},
+	{
+	  "name": "",
+	  "dialogue": [
+        "石縫裡的暗光愈來愈盛。老人攥緊銅錢，另一隻手還在往空處抓，身形也漸漸扭曲。"
 	  ]
 	},
 	{
 	  "name": "event",
-	  "dialogue": ["zoomout", "desertdemonshow"]
+	  "dialogue": [
+		"zoomout",
+        "desertdemonshow"
+	  ]
+	},
+	{
+	  "name": "event",
+	  "dialogue": [
+		"desertholylight",
+        "zoomit"
+	  ]
+	},
+	{
+	  "name": "",
+	  "dialogue": [
+        "聖光照過，老人漸漸恢復原來的模樣。他低頭看著手裡的銅錢，慢慢鬆開了手。"
+	  ]
+	},
+	{
+	  "name": "sage",
+	  "dialogue": [
+		"剛剛是……大悲聖光嗎？",
+        "年紀輕輕，竟有這種本事了。"
+	  ],
+	  "rightPrefab": "sage"
 	},
 	{
 	  "name": "player",
 	  "leftPrefab": "player",
-	  "sound": "rock.ogg",
-	  "subtitleY": 0.80,
-	  "autoAdvanceSeconds": 2.4,
+	  "rightPrefab": "sage",
 	  "dialogue": [
-        "退後點！"
+        "言重了，我還只是一介凡夫..."
 	  ]
 	},
 	{
 	  "name": "event",
 	  "dialogue": [
-			"desertholylight",
-      "zoomit"
+        "earthquake"
 	  ]
 	},
 	{
 	  "name": "sage",
+	  "rightPrefab": "sage",
 	  "dialogue": [
-			"這是……失傳已久的「哈嘎魯那聖光」？",
-      "年紀輕輕，竟能使出這般本事。"
+      "這裡實在太可怕，我還是趕緊前往月牙客棧..."
 	  ]
 	},
 	{
-	  "name": "player",
+	  "name": "event",
 	  "dialogue": [
-        "言重了。我也不過是一介凡夫。"
+        "deserttravellerleave"
 	  ]
 	}
   ]

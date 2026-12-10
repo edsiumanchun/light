@@ -1,9 +1,9 @@
 {
   "storyArray": [
 	{
-	  "name": "nurse",
+	  "name": "moon",
 	  "leftPrefab": "player",
-	  "rightPrefab": "nurse",
+	  "rightPrefab": "moon",
 	  "dialogue": [
         "靈藏，你回來了。你爹可有消息？"
 	  ]
@@ -15,7 +15,7 @@
 	  ]
 	},
 	{
-	  "name": "nurse",
+	  "name": "moon",
 	  "dialogue": [
         "保住性命？他受傷了？"
 	  ]
@@ -28,7 +28,7 @@
 	  ]
 	},
 	{
-	  "name": "nurse",
+	  "name": "moon",
 	  "dialogue": [
 		"難為你了……人找到了，總是好事。",
 		"只是天參收在哪裡，我也得問過藥師。",
@@ -43,7 +43,7 @@
 	  ]
 	},
 	{
-	  "name": "nurse",
+	  "name": "moon",
 	  "dialogue": [
 		"嗯，事情總會好轉的...小雁一定吉人天相。",
         "那你呢？取到藥、安頓好你爹之後，便要回天山了嗎？"
@@ -58,7 +58,7 @@
 	  ]
 	},
 	{
-	  "name": "nurse",
+	  "name": "moon",
 	  "dialogue": [
 		"說起來，黛苓老師如今就住在石窟崖下。",
         "村裡人偶爾見她來買米，我才知道。"
@@ -73,7 +73,7 @@
 	  ]
 	},
 	{
-	  "name": "nurse",
+	  "name": "moon",
 	  "dialogue": [
 		"好，你安心去見老師。",
         "藥師回來，我替你攔著，問清『月牙天參』的下落才放人。"

@@ -94,7 +94,8 @@
 	  ]
 	},
 	{
-	  "name": "nurse",
+	  "name": "moon",
+	  "rightPrefab": "moon",
 	  "dialogue": [
         "小雁，該服藥了。"
 	  ]

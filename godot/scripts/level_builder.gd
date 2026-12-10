@@ -99,7 +99,10 @@ var event_progress_requirements: Dictionary = {}
 var once_events: Array = []
 var repeat_events: Array = []
 var rescue_rock: Node2D
+var desert_demon_scene := false
 var desert_demon: StoryInteraction
+var desert_nurse: StoryInteraction
+var desert_traveller: StoryInteraction
 var rescue_rock_offset := Vector2.ZERO
 const RESCUE_ROCK_ID := "rescue_rock"
 var object_id_prefix := ""
@@ -166,6 +169,7 @@ func build(stage: int, floor: int) -> CastlePlayer:
 	index_enemy_data(DataLoader.enemy_data(stage))
 	var floor_definition := DataLoader.floor_data(stage, floor)
 	var layout: Dictionary = floor_definition.get("layout", {})
+	desert_demon_scene = bool(layout.get("desertDemonScene", false))
 	MusicManager.set_ambience(str(layout.get("ambience", "")), float(layout.get("ambienceDb", -10.0)))
 	MusicManager.set_scene_music_suppressed(bool(layout.get("suppressMusic", false)))
 	daylight_base = str(layout.get("dayNightBase", ""))
@@ -204,7 +208,7 @@ func build(stage: int, floor: int) -> CastlePlayer:
 	var rescue: Dictionary = layout.get("rockRescue", {})
 	if not rescue.is_empty():
 		build_rock_rescue(rescue)
-	if not rescue.is_empty() or not grandpa_entrance.is_empty() or bool(layout.get("desertDemonScene", false)):
+	if not rescue.is_empty() or not grandpa_entrance.is_empty() or desert_demon_scene:
 		if not StoryManager.story_cue.is_connected(play_room_story_cue):
 			StoryManager.story_cue.connect(play_room_story_cue)
 	if not event_cells.is_empty():
@@ -355,6 +359,9 @@ func clear_level() -> void:
 	if StoryManager.story_cue.is_connected(play_room_story_cue):
 		StoryManager.story_cue.disconnect(play_room_story_cue)
 	teacher = null
+	desert_nurse = null
+	desert_demon = null
+	desert_traveller = null
 	teacher_exit_door = null
 	rescue_rock = null
 	father = null
@@ -1222,6 +1229,8 @@ func build_story_character(position: Vector2, index: int) -> void:
 		character.set("interaction_enabled", false)
 		character.input_pickable = false
 		character.remove_from_group("interactable")
+	if character_name == "StorySage" and desert_demon_scene:
+		desert_traveller = character
 	if character_name == "StorySage" and teacher_exit_floor >= 0:
 		teacher = character
 	elif character_name == "StoryFather":
@@ -1347,23 +1356,39 @@ func refresh_event_interactions() -> void:
 func play_room_story_cue(cue: String) -> void:
 	var action: Tween
 	match cue:
+		"desertnurseshow":
+			if is_instance_valid(desert_traveller) and not is_instance_valid(desert_nurse):
+				desert_nurse = STORY_SCRIPT.new() as StoryInteraction
+				desert_nurse.name = "DesertNurse"
+				desert_nurse.position = desert_traveller.position + Vector2(42, 0)
+				desert_nurse.interaction_enabled = false
+				add_character_visual(desert_nurse)
+				add_child(desert_nurse)
+				desert_nurse.remove_from_group("interactable")
+				desert_nurse.setup_pose(-1.0)
+		"deserttravellerleave":
+			if is_instance_valid(desert_traveller):
+				desert_traveller.interaction_enabled = false
+				desert_traveller.remove_from_group("interactable")
+				var exit_x := content_origin_x - 90.0
+				action = desert_traveller.walk_to(Vector2(exit_x, desert_traveller.position.y), 0.0, true)
 		"desertdemonshow":
-			if is_instance_valid(player) and not is_instance_valid(desert_demon):
+			if is_instance_valid(player) and is_instance_valid(desert_traveller) and not is_instance_valid(desert_demon):
 				desert_demon = STORY_SCRIPT.new() as StoryInteraction
 				desert_demon.name = "DesertDemon"
 				desert_demon.interaction_enabled = false
-				desert_demon.position = player.position + Vector2(-340.0, 0.0)
+				desert_demon.position = desert_traveller.position
 				desert_demon.modulate = Color(0.43, 0.33, 0.50, 0.0)
 				add_character_visual(desert_demon)
 				add_child(desert_demon)
 				desert_demon.remove_from_group("interactable")
-				desert_demon.setup_pose(1.0)
-				desert_demon.set_walking(true)
-				player.facing = -1.0
-				action = create_tween()
-				action.tween_property(desert_demon, "position:x", player.position.x - 145.0, 0.85).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-				action.parallel().tween_property(desert_demon, "modulate:a", 1.0, 0.30)
-				action.tween_callback(func(): desert_demon.set_walking(false))
+				player.facing = 1.0 if desert_demon.position.x >= player.position.x else -1.0
+				desert_demon.setup_pose(-player.facing)
+				action = create_tween().set_parallel()
+				action.tween_property(desert_traveller, "modulate:a", 0.0, 0.48)
+				action.tween_property(desert_demon, "modulate:a", 1.0, 0.48)
+				action.tween_property(desert_demon, "scale", Vector2(1.22, 1.22), 0.48)
+				spawn_desert_demon_smoke(desert_demon)
 		"desertdemonleave":
 			if is_instance_valid(desert_demon):
 				action = create_tween().set_parallel()
@@ -1416,7 +1441,39 @@ func play_room_story_cue(cue: String) -> void:
 		await action.finished
 	StoryManager.finish_story_cue()
 
+func spawn_desert_demon_smoke(actor: Node2D) -> void:
+	var fade := Gradient.new()
+	fade.colors = PackedColorArray([Color(0.015, 0.008, 0.025, 0.97), Color(0.09, 0.04, 0.13, 0.0)])
+	var puff := GradientTexture2D.new()
+	puff.width = 40
+	puff.height = 40
+	puff.gradient = fade
+	puff.fill = GradientTexture2D.FILL_RADIAL
+	puff.fill_from = Vector2(0.5, 0.5)
+	puff.fill_to = Vector2(1.0, 0.5)
+	var smoke := CPUParticles2D.new()
+	smoke.emitting = false
+	smoke.amount = 60
+	smoke.lifetime = 1.45
+	smoke.explosiveness = 0.4
+	smoke.texture = puff
+	smoke.position = Vector2(0, -55)
+	smoke.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	smoke.emission_rect_extents = Vector2(15, 28)
+	smoke.z_index = 10
+	smoke.direction = Vector2.UP
+	smoke.spread = 28.0
+	smoke.gravity = Vector2(0, -8)
+	smoke.initial_velocity_min = 8.0
+	smoke.initial_velocity_max = 27.0
+	smoke.scale_amount_min = 0.65
+	smoke.scale_amount_max = 1.35
+	actor.add_child(smoke)
+	smoke.emitting = true
+
 func play_desert_showdown() -> void:
+	if not is_instance_valid(desert_demon) and not is_instance_valid(desert_traveller):
+		return
 	const SPELL_SCALE := 13.0 / preload("res://godot/scripts/spell_burst.gd").CINEMATIC_DURATION
 	var light_layer := CanvasLayer.new()
 	light_layer.layer = 2
@@ -1429,10 +1486,11 @@ func play_desert_showdown() -> void:
 	var atmosphere := create_tween()
 	atmosphere.tween_property(veil, "color:a", 0.29, 0.48)
 	await atmosphere.finished
-	if not is_instance_valid(player):
+	if not is_instance_valid(player) or (not is_instance_valid(desert_demon) and not is_instance_valid(desert_traveller)):
 		light_layer.queue_free()
 		return
-	var charge_target := desert_demon.position.x - player.position.x if is_instance_valid(desert_demon) else -145.0
+	var target := desert_demon if is_instance_valid(desert_demon) else desert_traveller
+	var charge_target := target.global_position.x - player.global_position.x
 	player.facing = 1.0 if charge_target >= 0.0 else -1.0
 	var spell := player.cast_story_spell(true, absf(charge_target), true, SPELL_SCALE)
 	atmosphere = create_tween()
@@ -1444,8 +1502,11 @@ func play_desert_showdown() -> void:
 	var impact := create_tween()
 	impact.tween_interval(1.9 * SPELL_SCALE)
 	if is_instance_valid(desert_demon):
-		impact.tween_property(desert_demon, "position:y", desert_demon.position.y - 145.0, 0.66 * SPELL_SCALE).set_trans(Tween.TRANS_CUBIC)
-		impact.parallel().tween_property(desert_demon, "modulate:a", 0.0, 0.66 * SPELL_SCALE)
+		var restore_duration := 0.66 * SPELL_SCALE
+		impact.tween_property(desert_demon, "modulate:a", 0.0, restore_duration)
+		impact.parallel().tween_property(desert_demon, "scale", Vector2.ONE, restore_duration)
+		if is_instance_valid(desert_traveller):
+			impact.parallel().tween_property(desert_traveller, "modulate:a", 1.0, restore_duration)
 		impact.tween_callback(desert_demon.queue_free)
 	var view_camera := get_viewport().get_camera_2d()
 	if view_camera != null:

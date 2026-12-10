@@ -123,7 +123,7 @@ func _start_story(story_id: String, event_number: int, story_index: int, actor: 
 					lines.append({"cue": "timefly"})
 				elif command in ["playerattack", "holylight"]:
 					lines.append({"cue": command})
-				elif use_room_cues and command in ["teacherleave", "teacherback", "playersleep", "fatherarrive", "playerwake", "moverock", "grandpacome", "desertdemonshow", "desertdemonleave", "desertholylight"]:
+				elif use_room_cues and command in ["teacherleave", "teacherback", "playersleep", "fatherarrive", "playerwake", "moverock", "grandpacome", "desertnurseshow", "deserttravellerleave", "desertdemonshow", "desertdemonleave", "desertholylight"]:
 					lines.append({"cue": str(dialogue)})
 			elif index >= story_index:
 				lines.append({

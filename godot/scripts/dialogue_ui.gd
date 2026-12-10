@@ -11,7 +11,7 @@ const SPEAKER_DISPLAY_NAMES := {
 	"baby": "小雁",
 }
 const PORTRAIT_ALIASES := {
-	"sage": "sage-portrait-matched",
+	"sage": "sage-silk-road-traveler-v4",
 	"shopkeeper": "shopkeeper-portrait-matched",
 	"player": "player-adult-black-haiqing",
 	"player-adult": "player-adult-black-haiqing",

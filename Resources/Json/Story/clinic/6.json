@@ -83,37 +83,25 @@
       ]
     },
     {
-      "name": "nurse",
-      "leftPrefab": "nurse",
+      "name": "moon",
+      "leftPrefab": "moon",
       "rightPrefab": "player",
       "dialogue": [
         "小雁，藥帶來了，待會兒記得服下。",
-        "咦……靈藏？"
-      ]
-    },
-    {
-      "name": "player",
-      "dialogue": [
-        "你認得我？"
-      ]
-    },
-    {
-      "name": "nurse",
-      "dialogue": [
-        "我是霜月！當年我被困在玉門客棧的地下室，是你開門救我出來的。"
+        "咦……靈藏姐姐？我是霜月。還記得當年客棧地下室的事嗎？"
       ]
     },
     {
       "name": "player",
       "dialogue": [
         "霜月……原來是你。",
-        "沒想到再見時，你已在照顧別人了。"
+        "對了，你嬤嬤近來可好？"
       ]
     },
     {
-      "name": "nurse",
+      "name": "moon",
       "dialogue": [
-        "嬤嬤一直念著你們的恩情。",
+        "她很好，還一直念著當年你們的恩情。",
         "我便想，也學些照顧人的本事。"
       ]
     },
@@ -124,7 +112,7 @@
       ]
     },
     {
-      "name": "nurse",
+      "name": "moon",
       "dialogue": [
         "你還記得從前請黛苓老師替孫女取名的老先生嗎？",
         "小雁就是他的孫女。"
@@ -217,7 +205,8 @@
       ]
     },
     {
-      "name": "nurse",
+      "name": "moon",
+      "rightPrefab": "moon",
       "dialogue": [
         "那便先不想明天。",
         "今晚的煙火還沒散，我們都在這裡陪你。"
@@ -242,8 +231,8 @@
       ]
     },
     {
-      "name": "nurse",
-      "leftPrefab": "nurse",
+      "name": "moon",
+      "leftPrefab": "moon",
       "rightPrefab": "maria",
       "dialogue": [
         "夜深了，我們該回去了。",

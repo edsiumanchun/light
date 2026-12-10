@@ -1,7 +1,8 @@
 {
 "storyArray" : [
 	{
-		"name": "nurse",
+		"name": "moon",
+		"rightPrefab": "moon",
 		"dialogue": [
 	    	"藥師，小雁已經昏睡了，不知能否再醒來..."
 		]
@@ -13,7 +14,7 @@
 	        "你曾說過三號病房的病人偷偷去了禁室，你可知道他長什麼模樣嗎？"
 		]
 	},{
-		"name": "nurse",
+		"name": "moon",
 		"dialogue": [
         "三號病房的病人是個公子哥兒，身上的服裝與靈藏的相似。"
 		]
