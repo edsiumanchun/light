@@ -2,6 +2,7 @@ class_name LevelBuilder
 extends Node2D
 
 const PLAYER_SCENE := preload("res://godot/scenes/player.tscn")
+const DESERT_TRAVELLER_MODEL := preload("res://godot/scripts/desert_traveller_model.gd")
 const CHARACTER_VISUAL_SCENE := preload("res://godot/scenes/character_visual.tscn")
 const ENEMY_SCRIPT := preload("res://godot/scripts/enemy.gd")
 const GATE_SCRIPT := preload("res://godot/scripts/gate.gd")
@@ -973,14 +974,8 @@ func build_enemy(position: Vector2, asset_name: String, id: String) -> void:
 	enemy.collision_layer = 5
 	enemy.collision_mask = 2
 	add_child(enemy)
-	var sprite_name := asset_name if not DataLoader.sprite_path("Enemies", asset_name).is_empty() else "EnemyBone"
-	var sprite := add_sprite(enemy, "Enemies", sprite_name)
-	var visible_rect := sprite_visible_rect(sprite)
-	var body_size := Vector2(80, 120)
-	sprite.scale *= minf(body_size.x / visible_rect.size.x, body_size.y / visible_rect.size.y)
-	visible_rect = sprite_visible_rect(sprite)
-	sprite.position = Vector2(-visible_rect.get_center().x, -visible_rect.end.y)
-	add_collision(enemy, body_size)
+	add_character_visual(enemy, asset_name, true)
+	add_collision(enemy, Vector2(80, 120))
 	enemy.call("setup", enemy_definitions.get(asset_name, {"name": asset_name, "hp": 10, "damage": 1}), id)
 
 func build_pickup(position: Vector2, asset_name: String, folder: String, id: String) -> void:
@@ -1221,7 +1216,7 @@ func build_story_character(position: Vector2, index: int) -> void:
 	var character := STORY_SCRIPT.new() as StoryInteraction
 	character.position = position
 	var visual_size := Vector2(80, 120)
-	add_character_visual(character)
+	add_character_visual(character, character_name)
 	add_collision_at(character, visual_size, Vector2(0, -visual_size.y * 0.5))
 	add_child(character)
 	character.setup_pose(-1.0)
@@ -1231,6 +1226,7 @@ func build_story_character(position: Vector2, index: int) -> void:
 		character.remove_from_group("interactable")
 	if character_name == "StorySage" and desert_demon_scene:
 		desert_traveller = character
+		desert_traveller.home_position = position
 	if character_name == "StorySage" and teacher_exit_floor >= 0:
 		teacher = character
 	elif character_name == "StoryFather":
@@ -1241,8 +1237,17 @@ func build_story_character(position: Vector2, index: int) -> void:
 		father.collision_layer = 0
 		father.input_pickable = false
 
-func add_character_visual(parent: Node) -> Node:
+func add_character_visual(parent: Node, role: String, monster := false) -> Node:
 	var visual := CHARACTER_VISUAL_SCENE.instantiate()
+	var viewport := visual.get_node("Viewport3D")
+	var original := viewport.get_node("PlayerModel")
+	viewport.remove_child(original)
+	original.free()
+	var model := DESERT_TRAVELLER_MODEL.new()
+	model.name = "PlayerModel"
+	model.role = role
+	model.monster = monster
+	viewport.add_child(model)
 	parent.add_child(visual)
 	return visual
 
@@ -1362,24 +1367,47 @@ func play_room_story_cue(cue: String) -> void:
 				desert_nurse.name = "DesertNurse"
 				desert_nurse.position = desert_traveller.position + Vector2(42, 0)
 				desert_nurse.interaction_enabled = false
-				add_character_visual(desert_nurse)
+				add_character_visual(desert_nurse, "StoryNurse")
 				add_child(desert_nurse)
 				desert_nurse.remove_from_group("interactable")
 				desert_nurse.setup_pose(-1.0)
+		"desertaftershock":
+			action = create_tween()
+			var camera := get_viewport().get_camera_2d()
+			if camera != null:
+				var base_offset := camera.offset
+				for offset: Vector2 in [Vector2(8, -6), Vector2(-9, 4), Vector2(4, -2), Vector2.ZERO]:
+					action.tween_property(camera, "offset", base_offset + offset, 0.08)
+			if is_instance_valid(desert_traveller):
+				var feet := desert_traveller.position
+				action.tween_property(desert_traveller, "position", feet + Vector2(-9, -9), 0.10).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+				action.tween_property(desert_traveller, "position", feet + Vector2(-18, 0), 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		"deserttravellerleave":
 			if is_instance_valid(desert_traveller):
+				desert_traveller.modulate.a = 1.0
 				desert_traveller.interaction_enabled = false
 				desert_traveller.remove_from_group("interactable")
 				var exit_x := content_origin_x - 90.0
 				action = desert_traveller.walk_to(Vector2(exit_x, desert_traveller.position.y), 0.0, true)
 		"desertdemonshow":
 			if is_instance_valid(player) and is_instance_valid(desert_traveller) and not is_instance_valid(desert_demon):
+				MusicManager.set_scene_music_suppressed(true)
+				MusicManager.play_story_sound("rock.ogg")
+				desert_traveller.position = desert_traveller.home_position
+				desert_traveller.modulate.a = 1.0
+				desert_traveller.show()
+				var camera := get_viewport().get_camera_2d()
+				if camera != null:
+					var base_offset := camera.offset
+					var earthquake := create_tween()
+					for offset: Vector2 in [Vector2(10, -7), Vector2(-12, 6), Vector2(8, 5), Vector2(-7, -4), Vector2(4, 2), Vector2.ZERO]:
+						earthquake.tween_property(camera, "offset", base_offset + offset, 0.08)
 				desert_demon = STORY_SCRIPT.new() as StoryInteraction
 				desert_demon.name = "DesertDemon"
 				desert_demon.interaction_enabled = false
 				desert_demon.position = desert_traveller.position
 				desert_demon.modulate = Color(0.43, 0.33, 0.50, 0.0)
-				add_character_visual(desert_demon)
+				add_character_visual(desert_demon, "StorySage", true)
 				add_child(desert_demon)
 				desert_demon.remove_from_group("interactable")
 				player.facing = 1.0 if desert_demon.position.x >= player.position.x else -1.0
@@ -1389,6 +1417,7 @@ func play_room_story_cue(cue: String) -> void:
 				action.tween_property(desert_demon, "modulate:a", 1.0, 0.48)
 				action.tween_property(desert_demon, "scale", Vector2(1.22, 1.22), 0.48)
 				spawn_desert_demon_smoke(desert_demon)
+				action.chain().tween_interval(1.0)
 		"desertdemonleave":
 			if is_instance_valid(desert_demon):
 				action = create_tween().set_parallel()
@@ -1405,7 +1434,7 @@ func play_room_story_cue(cue: String) -> void:
 				grandpa.name = "Grandpa"
 				grandpa.position = Vector2(content_origin_x + (float(grandpa_entrance.fromColumn) + 0.5) * cell_size.x, y)
 				grandpa.interaction_enabled = false
-				add_character_visual(grandpa)
+				add_character_visual(grandpa, "StoryGrandpa")
 				add_child(grandpa)
 				grandpa.remove_from_group("interactable")
 				grandpa.setup_pose(-1.0)

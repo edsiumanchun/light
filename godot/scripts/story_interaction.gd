@@ -66,6 +66,9 @@ func face_direction(direction: float) -> void:
 		model.rotation_degrees.y = direction * 90.0
 
 func set_walking(walking: bool) -> void:
+	if model != null and model.has_method("set_walking"):
+		model.call("set_walking", walking)
+		return
 	if animation == null or not animation.has_animation(WALK_ANIMATION):
 		return
 	animation.get_animation(WALK_ANIMATION).loop_mode = Animation.LOOP_LINEAR

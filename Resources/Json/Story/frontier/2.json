@@ -97,14 +97,14 @@
 	{
 	  "name": "event",
 	  "dialogue": [
-        "earthquake"
+        "desertaftershock"
 	  ]
 	},
 	{
 	  "name": "sage",
 	  "rightPrefab": "sage",
 	  "dialogue": [
-      "這裡實在太可怕，我還是趕緊前往月牙客棧..."
+      "又震了！老朽還是趁天沒黑，先趕到月牙客棧吧。"
 	  ]
 	},
 	{

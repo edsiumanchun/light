@@ -1,86 +1,122 @@
 {
   "storyArray": [
-	{
-	  "name": "event",
-	  "dialogue": [
-        "藥師昏沉之間，隱約聽見有人在喚他。"
-	  ]
-	},
-	{
-	  "name": "player",
-	  "leftPrefab": "player",
-	  "dialogue": [
+    {
+      "name": "event",
+      "dialogue": [
+        "水鏡昏沉之間，隱約聽見有人在喚他。"
+      ]
+    },
+    {
+      "name": "player",
+      "leftPrefab": "player",
+      "dialogue": [
         "撐住，別睡。"
-	  ]
-	},
-	{
-	  "name": "event",
-	  "dialogue": [
+      ]
+    },
+    {
+      "name": "event",
+      "dialogue": [
         "rosiaawake"
-	  ]
-	},
-	{
-	  "name": "rosia",
-	  "leftPrefab": "player",
-	  "rightPrefab": "rosiasad",
-	  "dialogue": [
-		"是你救了我？多謝相救。",
+      ]
+    },
+    {
+      "name": "rosia",
+      "leftPrefab": "player",
+      "rightPrefab": "apothecary_bandaged_solemn_v2",
+      "dialogue": [
+        "是你救了我？多謝相救。",
         "不知恩人怎麼稱呼？"
-	  ]
-	},
-	{
-	  "name": "player",
-	  "leftPrefab": "player",
-	  "dialogue": [
+      ]
+    },
+    {
+      "name": "player",
+      "leftPrefab": "player",
+      "dialogue": [
         "我叫靈藏。"
-	  ]
-	},
-	{
-	  "name": "rosia",
-	  "dialogue": [
-        "在下藥師。你怎會來這古穴？"
-	  ]
-	},
-	{
-	  "name": "player",
-	  "leftPrefab": "player",
-	  "dialogue": [
-		"不知你可曾替修城的人看過傷？我想打聽我爹的下落。",
-        "他左腿有傷，多年前被徵來修城，如今下落不明。"
-	  ]
-	},
-	{
-	  "name": "rosia",
-	  "dialogue": [
-        "這個不好說，待我回去後，替你打聽一下吧..."
-	  ]
-	},
-	{
-	  "name": "event",
-	  "dialogue": [
+      ]
+    },
+    {
+      "name": "rosia",
+      "dialogue": [
+        "在下水鏡。"
+      ]
+    },
+    {
+      "name": "event",
+      "dialogue": [
         "rosiahurt。"
-	  ]
-	},
-	{
-	  "name": "player",
-	  "leftPrefab": "player",
-	  "dialogue": [
-        "你的腿也受了傷。先讓我扶你回去，餘下的慢慢再說。"
-	  ]
-	},
-	{
-	  "name": "rosia",
-	  "dialogue": [
+      ]
+    },
+    {
+      "name": "player",
+      "leftPrefab": "player",
+      "dialogue": [
+        "你的腿受傷了。我先扶你起來。"
+      ]
+    },
+    {
+      "name": "rosia",
+      "dialogue": [
         "只是擦傷，回去包紮一下便好。",
-        "我在舊錄裡讀到，這座古墓刻著一帖據說能治百病的方子。",
-        "找了半天，只見半句殘文，旁邊刻著一道缺了一角的月紋。"
-	  ]
-	},
-	{
-	  "name": "event",
-	  "dialogue": [
+        "我眼睛看不見了，還得勞你帶我一程。"
+      ]
+    },
+    {
+      "name": "player",
+      "dialogue": [
+        "慢慢走。我扶著你。你怎會來這座古墓？"
+      ]
+    },
+    {
+      "name": "rosia",
+      "dialogue": [
+        "我來找月光花。有人替我念過舊錄，說那花長在墓裡的舊井旁，入夜才有香氣。",
+        "方才石縫裡透出一絲花香，縫旁還有一道缺了角的弧形刻痕。",
+        "我沿著牆摸了好一會兒，始終找不到入口。"
+      ]
+    },
+    {
+      "name": "",
+      "dialogue": [
+        "靈藏循著石縫摸索，在缺角的刻痕旁找到機關。暗門開了，裡頭果然有一口舊井。"
+      ]
+    },
+    {
+      "name": "rosia",
+      "dialogue": [
+        "老先生從前說過，帶青紋的月光花或能治獸皮病，也能解我眼中的毒。",
+        "井邊可有帶青紋的花？"
+      ]
+    },
+    {
+      "name": "player",
+      "dialogue": [
+        "有。只開了一朵。"
+      ]
+    },
+    {
+      "name": "rosia",
+      "dialogue": [
+        "……一朵只夠一人用。"
+      ]
+    },
+    {
+      "name": "",
+      "dialogue": [
+        "水鏡沉默片刻，才低聲開口。"
+      ]
+    },
+    {
+      "name": "rosia",
+      "dialogue": [
+        "那就先給小雁吧。她等得夠久了。"
+      ]
+    },
+    {
+      "name": "event",
+      "dialogue": [
         "gotohospital"
-	  ]
-	}
+      ]
+    }
   ]
 }

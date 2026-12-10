@@ -4,7 +4,7 @@
 		"name": "moon",
 		"rightPrefab": "moon",
 		"dialogue": [
-	    	"藥師，小雁已經昏睡了，不知能否再醒來..."
+        "水鏡，小雁已經昏睡了，不知能否再醒來..."
 		]
 	},{
 		"name": "rosia",
