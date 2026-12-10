@@ -9,7 +9,7 @@ const SPEAKER_DISPLAY_NAMES := {
 	"frontier_shopkeeper": "絲綢商人",
 	"frontierguardportrait-v8": "官兵",
 	"baby": "小雁",
-	"apothecary_bandaged_v20": "水鏡",
+	"apothecary_selected": "水鏡",
 }
 const PORTRAIT_ALIASES := {
 	"sage": "sage-silk-road-traveler-v4",
@@ -20,9 +20,9 @@ const PORTRAIT_ALIASES := {
 	"player-adult-hood-v2": "player-adult-black-haiqing",
 	"player-adult-white-hood": "player-adult-black-haiqing",
 	"ghostmaria": "mariaghost",
-	"rosia": "apothecary_bandaged_v20",
-	"rosiasad": "apothecary_bandaged_v20",
-	"rosiahope": "apothecary_bandaged_v20",
+	"rosia": "apothecary_selected",
+	"rosiasad": "apothecary_selected",
+	"rosiahope": "apothecary_selected",
 	"nursekid": "moonkid-soft-v3",
 	"moonkid": "moonkid-soft-v3",
 	"moonkid-soft": "moonkid-soft-v3",
@@ -93,7 +93,6 @@ func _portrait_matches_speaker(portrait: String, speaker_key: String) -> bool:
 	if portrait == speaker_key:
 		return true
 	match speaker_key:
-		"apothecary_bandaged_v20": return portrait == "apothecary_bandaged_solemn_v2"
 		"player-adult-black-haiqing": return portrait in ["playerkid", "playercry", "playersad", "playersurprise"]
 		_: return false
 
