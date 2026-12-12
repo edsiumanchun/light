@@ -10,35 +10,35 @@
 	  "name": "player",
 	  "leftPrefab": "playerkid",
 	  "dialogue": [
-        "老師，霜月的嬤嬤還在外頭。你可有見到她？"
+        "老師，你見到這孩子的嬤嬤了嗎？"
 	  ]
 	},
 	{
 	  "name": "teacher",
 	  "rightPrefab": "teacher",
 	  "dialogue": [
-        "找到了。她受了點傷，老先生已帶她去玉門藥谷休養。"
+        "找到了。她受了點輕傷，六和爺爺已經安頓好她了。"
 	  ]
 	},
 	{
 	  "name": "nursekid",
 	  "rightPrefab": "nursekid",
 	  "dialogue": [
-        "嬤嬤平安就好……"
+        "嬤嬤平安便好……我叫霜月。"
 	  ]
 	},
 	{
 	  "name": "teacher",
 	  "rightPrefab": "teacher",
 	  "dialogue": [
-        "霜月，你還有甚麼要我幫忙的嗎？"
+        "霜月，可還有甚麼需要老師幫忙嗎？"
 	  ]
 	},
 	{
 	  "name": "nursekid",
 	  "rightPrefab": "nursekid",
 	  "dialogue": [
-        "我沒受傷，能照顧自己。客棧的夥計待會兒也會回來。"
+        "多謝老師，我沒事，能照顧自己。"
 	  ]
 	},
 	{
@@ -46,14 +46,14 @@
 	  "rightPrefab": "teacher",
 	  "dialogue": [
 		"那我就放心了。",
-        "靈藏，我先送你回家。你爹怕是等急了。"
+        "靈藏，天色不早了。我先送你回去，你爹怕是等急了。"
 	  ]
 	},
 	{
 	  "name": "player",
 	  "rightPrefab": "nursekid",
 	  "dialogue": [
-        "霜月，你先歇著。我改日再來看你。"
+        "霜月，改日我再來看你。"
 	  ]
 	},
 	{

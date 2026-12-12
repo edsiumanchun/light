@@ -9,6 +9,7 @@ const SPEAKER_DISPLAY_NAMES := {
 	"frontier_shopkeeper": "絲綢商人",
 	"frontierguardportrait-v8": "官兵",
 	"baby": "小雁",
+	"xiaoyan_catfur": "小雁",
 	"apothecary_selected": "水鏡",
 }
 const PORTRAIT_ALIASES := {
@@ -20,6 +21,8 @@ const PORTRAIT_ALIASES := {
 	"player-adult-hood-v2": "player-adult-black-haiqing",
 	"player-adult-white-hood": "player-adult-black-haiqing",
 	"ghostmaria": "mariaghost",
+	"maria": "xiaoyan_catfur",
+	"xiaoyan": "xiaoyan_catfur",
 	"rosia": "apothecary_selected",
 	"rosiasad": "apothecary_selected",
 	"rosiahope": "apothecary_selected",

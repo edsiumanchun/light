@@ -1,24 +1,18 @@
 {
   "storyArray": [
 	{
-	  "name": "teacher",
+	  "name": "player",
 	  "leftPrefab": "playerkid",
 	  "rightPrefab": "teacher",
 	  "dialogue": [
-        "出來了？這回覺得如何？"
-	  ]
-	},
-	{
-	  "name": "player",
-	  "dialogue": [
-        "老師的機關真的佈置得很有心思。"
+        "真有意思！老師在這些機關上，花了不少心思吧？"
 	  ]
 	},
 	{
 	  "name": "teacher",
 	  "rightPrefab": "teacher",
 	  "dialogue": [
-        "你喜歡就好。"
+        "你有所得便好。"
 	  ]
 	},
 	{
@@ -31,29 +25,29 @@
 	  "name": "player",
 	  "dialogue": [
 		"老爺爺，是您！",
-        "真的很感謝您上次把傷藥送來，爹的腿痛才舒緩了一些。"
+        "多謝您上回送來的傷藥。爹的腿沒那麼疼了。"
 	  ]
 	},
 	{
 	  "name": "grandpa",
 	  "rightPrefab": "grandpa",
 	  "dialogue": [
-		"那便好了，慢慢把傷養好才不會變成舊患。"
+        "那就好...還得慢慢養傷，免得落下病根。"
 	  ]
 	},
 	{
 	  "name": "teacher",
 	  "rightPrefab": "teacher",
 	  "dialogue": [
-		"老先生，這麼可愛的孩子，是您的孫女嗎？"
+        "老先生，這孩子真可愛，是您的孫女嗎？"
 	  ]
 	},
 	{
 	  "name": "grandpa",
 	  "rightPrefab": "grandpa",
 	  "dialogue": [
-		"對啊，等她長大些，還望老師多加教導。",
-        "只是我的孫女還未取名，可否請老師賜個名字？"
+		"是啊。等她再大些，還想請老師多教教她。",
+        "她還沒取名，不知可否請老師替她取一個？"
 	  ]
 	},
 	{
@@ -61,7 +55,7 @@
 	  "rightPrefab": "teacher",
 	  "dialogue": [
 		"讓我想想……",
-        "靈藏，你心思細膩，可有喜歡的名字？"
+        "靈藏，你可想到甚麼名字？"
 	  ]
 	},
 	{
@@ -74,20 +68,21 @@
 	  "name": "teacher",
 	  "rightPrefab": "teacher",
 	  "dialogue": [
-        "是昨天故事裡，救了迷途旅人的靈雁嗎？"
+        "是昨天故事裡，給迷路的旅人帶路的那隻靈雁嗎？"
 	  ]
 	},
 	{
 	  "name": "player",
 	  "dialogue": [
-        "嗯，那隻雁的故事，我一直放在心裡。"
+        "那隻雁救人的故事，還一直記在我心中。"
 	  ]
 	},
 	{
 	  "name": "grandpa",
 	  "rightPrefab": "grandpa",
 	  "dialogue": [
-        "那就叫小雁吧。只盼她平安長大，像雁兒一樣自在飛翔。"
+		"小雁……這名字好。",
+        "但願她平安長大，像雁兒一樣自在。"
 	  ]
 	},
 	{
@@ -114,21 +109,21 @@
 	  "name": "teachernpc",
 	  "rightPrefab": "teachernpc",
 	  "dialogue": [
-		"老師，往玉門客棧那一帶剛過了沙塵暴。",
-        "有幾個旅人還沒回來，客棧的人也找不著。"
+		"老師，月牙客棧一帶剛起過沙塵暴。",
+        "還有幾個旅人沒回來，客棧的人也找不著。"
 	  ]
 	},
 	{
 	  "name": "teacher",
 	  "rightPrefab": "teacher",
 	  "dialogue": [
-        "我去看看。靈藏，你跟我來幫忙吧。"
+        "我馬上去看看……靈藏，你也跟我來幫忙吧。"
 	  ]
 	},
 	{
 	  "name": "player",
 	  "dialogue": [
-        "好的，老師。"
+        "是，老師。"
 	  ]
 	},
 	{

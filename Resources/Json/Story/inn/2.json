@@ -5,26 +5,26 @@
 	  "leftPrefab": "playerkid",
 	  "rightPrefab": "nursekid",
 	  "dialogue": [
-        "多謝你救我出來。"
+        "姐姐，多謝你救我出來。"
 	  ]
 	},
 	{
 	  "name": "player",
 	  "dialogue": [
-        "不客氣。"
+        "你還好嗎？"
 	  ]
 	},
 	{
 	  "name": "nursekid",
 	  "dialogue": [
-		"風沙一來，我便躲到地下室，誰知閘門卡住了。",
-        "嬤嬤還在外頭，我不知道她怎樣了……"
+		"我沒事。風沙一來，我就躲到地下室，沒想到閘門卡住了。",
+        "嬤嬤還在外頭，我有點擔心。"
 	  ]
 	},
 	{
 	  "name": "player",
 	  "dialogue": [
-        "我們先出去看看吧。"
+        "別急，我們先出去看看吧。"
 	  ]
 	},
 	{

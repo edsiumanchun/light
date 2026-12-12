@@ -1,122 +1,137 @@
 {
   "storyArray": [
-	{
-	  "name": "maria",
-	  "dialogue": [
-		"水鏡哥哥，你又受傷了？",
-        "我寧可抱病終身，也不想你再去冒險。"
-	  ]
-	},
-	{
-	  "name": "event",
-	  "dialogue": [
+    {
+      "name": "maria",
+      "dialogue": [
+        "水鏡哥哥，你怎麼又一個人去了？",
+        "我寧願病著，也不要你再受傷。"
+      ]
+    },
+    {
+      "name": "event",
+      "dialogue": [
         "playersay"
-	  ]
-	},
-	{
-	  "name": "player",
-	  "dialogue": [
-        "不知這孩子患了甚麼病，竟讓你這樣掛心？"
-	  ]
-	},
-	{
-	  "name": "rosia",
-	  "dialogue": [
-		"她患了獸皮病，我才冒險去找藥。",
-        "幸好，這次總算找到了。"
-	  ]
-	},
-	{
-	  "name": "maria",
-	  "dialogue": [
-		"爺爺走後，都是水鏡哥哥在照顧我。",
-		"可他為我冒了那麼多次險……",
-        "我真的不想再成為他的負擔了。"
-	  ]
-	},
-	{
-	  "name": "event",
-	  "dialogue": [
+      ]
+    },
+    {
+      "name": "rosia",
+      "dialogue": [
+        "只是擦傷，別擔心。"
+      ]
+    },
+    {
+      "name": "player",
+      "dialogue": [
+        "水鏡，她也是掛念你。你不妨先歇一歇。"
+      ]
+    },
+    {
+      "name": "rosia",
+      "dialogue": [
+        "好吧...我答應你們不再亂來了。"
+      ]
+    },
+    {
+      "name": "maria",
+      "dialogue": [
+        "你知道嗎？爺爺走後，一直是水鏡哥哥照顧我。",
+        "有一回他為了替我採藥，中了毒，眼睛就看不見了。"
+      ]
+    },
+    {
+      "name": "event",
+      "dialogue": [
         "mariacry"
-	  ]
-	},
-	{
-	  "name": "rosia",
-	  "dialogue": [
-		"別這樣說。你爺爺是我的恩師。",
-        "他臨終將你託付給我，我怎能不盡力？"
-	  ]
-	},
-	{
-	  "name": "player",
-	  "dialogue": [
-		"自己帶著傷，卻還一心顧著她。",
-        "病苦能耗損身子，卻沒能耗盡這份牽掛。"
-	  ]
-	},
-	{
-	  "name": "rosia",
-	  "dialogue": [
-		"見笑了...",
-		"說起來，隔壁有座廢棄病院...從前修城受傷的人，都送到那裡。",
-        "或許有甚麼蛛絲馬跡，你可以去看看。"
-	  ]
-	},
-	{
-	  "name": "player",
-	  "dialogue": [
-		"多謝指點，我去那裡查看一下。",
-        "願來日再會，少些病苦，多些安好。"
-	  ]
-	},
-	{
-	  "name": "event",
-	  "dialogue": [
-        "playerleave"
-	  ]
-	},
-	{
-	  "name": "maria",
-	  "dialogue": [
-        "那位恩人還沒找到爹，卻先送你回來了。"
-	  ]
-	},
-	{
-	  "name": "rosia",
-	  "dialogue": [
-        "是啊。希望靈藏早日找到父親。"
-	  ]
-	},
-	{
-	  "name": "event",
-	  "dialogue": [
+      ]
+    },
+    {
+      "name": "player",
+      "dialogue": [
+        "我明白你擔心...幸好水鏡平安回來，月光花也找到了。"
+      ]
+    },
+    {
+      "name": "maria",
+      "dialogue": [
+        "嗯……平安回來就好。"
+      ]
+    },
+    {
+      "name": "rosia",
+      "dialogue": [
+        "有了月光花，還差黑森林的泉水，才能配成藥……",
+        "我想，走一趟應該不妨事。"
+      ]
+    },
+    {
+      "name": "player",
+      "dialogue": [
+        "你的腿還有傷，若信得過我，這趟便讓我去吧。"
+      ]
+    },
+    {
+      "name": "maria",
+      "dialogue": [
+        "水鏡哥哥，你不是答應過我不再為我冒險嗎？"
+      ]
+    },
+    {
+      "name": "rosia",
+      "dialogue": [
+        "既然如此...那就有勞你了。泉水在黑森林深處。"
+      ]
+    },
+    {
+      "name": "maria",
+      "dialogue": [
+        "多謝你。"
+      ]
+    },
+    {
+      "name": "player",
+      "dialogue": [
+        "能幫上一點忙就好。我會小心的。"
+      ]
+    },
+    {
+      "name": "event",
+      "dialogue": [
+        "playerleave",
         "nursecome"
-	  ]
-	},
-	{
-	  "name": "moon",
-	  "rightPrefab": "moon",
-	  "dialogue": [
-        "小雁，該服藥了。"
-	  ]
-	},
-	{
-	  "name": "maria",
-	  "dialogue": [
-        "霜月姐姐，你回來了。"
-	  ]
-	},
-	{
-	  "name": "rosia",
-	  "dialogue": [
-        "霜月，有勞你了。"
-	  ]
-	},
-	{
-	  "name": "event",
-	  "dialogue": [
+      ]
+    },
+    {
+      "name": "moon",
+      "rightPrefab": "moon",
+      "dialogue": [
+        "水鏡，你出門找藥，怎麼不叫我一起去？"
+      ]
+    },
+    {
+      "name": "rosia",
+      "dialogue": [
+        "連你都走了就沒人照顧小雁啊。"
+      ]
+    },
+    {
+      "name": "maria",
+      "dialogue": [
+        "霜月姐姐，他剛才還想再出門呢。"
+      ]
+    },
+    {
+      "name": "moon",
+      "rightPrefab": "moon",
+      "dialogue": [
+        "你這大傻瓜，總叫人放心不下。",
+        "先讓我替你看看傷，再好好歇著。"
+      ]
+    },
+    {
+      "name": "event",
+      "dialogue": [
         "gotobase"
-	  ]
-	}
+      ]
+    }
   ]
 }

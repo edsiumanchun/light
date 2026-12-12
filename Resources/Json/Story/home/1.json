@@ -1,56 +1,57 @@
 {
   "storyArray": [
-	{
-	  "name": "event",
-	  "dialogue": [
+    {
+      "name": "event",
+      "dialogue": [
         "completeTutor"
-	  ]
-	},
-	{
-	  "name": "teacher",
-	  "leftPrefab": "playerkid",
-	  "rightPrefab": "teacher",
-	  "dialogue": [
-        "今天的課就到這裡了。"
-	  ]
-	},
-	{
-	  "name": "player",
-	  "dialogue": [
-        "感謝老師教導。"
-	  ]
-	},
-	{
-	  "name": "teacher",
-	  "dialogue": [
-	  		"靈藏，最近天氣冷了很多，你最好多穿一點。",
-	  		"家中的綿被足夠嗎？"
-	  ]
-	},
-	{
-	  "name": "player",
-	  "dialogue": [
-        "夠用的，老師。"
-	  ]
-	},
-	{
-	  "name": "teacher",
-	  "dialogue": [
-	  		"那就好了，這樣我先回去。"
-	  ]
-	},
-	{
-	  "name": "player",
-	  "dialogue": [
-        "老師慢走。"
-	  ]
-	},
-	{
-	  "name": "event",
-	  "dialogue": [
-		"teacherleave",
-		"unlockhome"
-	  ]
-	}
+      ]
+    },
+    {
+      "name": "teacher",
+      "leftPrefab": "playerkid",
+      "rightPrefab": "teacher",
+      "dialogue": [
+        "今天的功課就到這裡吧。"
+      ]
+    },
+    {
+      "name": "player",
+      "dialogue": [
+        "多謝老師。"
+      ]
+    },
+    {
+      "name": "teacher",
+      "dialogue": [
+        "靈藏，這幾天冷了些，記得多穿一件。",
+        "家中的被褥可還暖和？"
+      ]
+    },
+    {
+      "name": "player",
+      "dialogue": [
+        "夠暖的...老師，別再破費替我添衣了。"
+      ]
+    },
+    {
+      "name": "teacher",
+      "dialogue": [
+        "那我就放心了。",
+        "天色不早了，我先回去。"
+      ]
+    },
+    {
+      "name": "player",
+      "dialogue": [
+        "恭送老師。"
+      ]
+    },
+    {
+      "name": "event",
+      "dialogue": [
+        "teacherleave",
+        "unlockhome"
+      ]
+    }
   ]
 }

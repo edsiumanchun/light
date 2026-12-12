@@ -1,27 +1,26 @@
 {
   "storyArray": [
-	{
-	  "name": "player",
-	  "leftPrefab": "playerkid",
-	  "rightPrefab": "teacher",
-	  "dialogue": [
-        "黛苓老師，爹說您又準備了新題。這回考甚麼？"
-	  ]
-	},
-	{
-	  "name": "teacher",
-	  "dialogue": [
-				"敦煌往來商旅眾多，也曾有異域巧匠在這裡落腳，留下各式機關。",
-				"這座迷宮是照著那些機關設的。你先練練手，日後也用得上。",
-				"入口就在這邊，進去看看吧。"
-	  ]
-	},
-	{
-	  "name": "event",
-	  "dialogue": [
-		"teacherleave",
-		"unlockdojo"
-	  ]
-	}
+    {
+      "name": "player",
+      "leftPrefab": "playerkid",
+      "rightPrefab": "teacher",
+      "dialogue": [
+        "黛苓老師，爹說你找我。這裡怎麼多了這麼多機關？"
+      ]
+    },
+    {
+      "name": "teacher",
+      "dialogue": [
+        "敦煌往來商旅眾多，昔日也有異域巧匠落腳，留下各式機關。",
+        "這座迷宮是照著那些機關設的。你且試試，看能不能找到出口。"
+      ]
+    },
+    {
+      "name": "event",
+      "dialogue": [
+        "teacherleave",
+        "unlockdojo"
+      ]
+    }
   ]
 }
